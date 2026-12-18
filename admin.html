@@ -9,7 +9,7 @@
 <title>SynapseLens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=45">
+<link rel="stylesheet" href="css/style.css?v=46">
 <style>
   .admin-filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
   .admin-filters button{padding:8px 16px; border-radius:100px; border:1px solid var(--line); background:#fff; font-family:inherit; font-size:13px; cursor:pointer;}
@@ -84,7 +84,7 @@
 
     <section class="dash-panel" id="panel-payouts">
       <h1>Pay Studios</h1>
-      <p class="dash-sub">The studio's share (after commission) is released step by step: the advance share once the shoot is done, the final share once the booking is complete. Scan the studio's QR, pay, then enter your UTR.</p>
+      <p class="dash-sub">The studio's share (after commission) is released step by step: the advance share once the shoot is done, the final share once the client has received the printed album and pendrive. Scan the studio's QR, pay, then enter your UTR.</p>
       <div id="payoutList"></div>
     </section>
 
@@ -277,7 +277,7 @@
   }
 
   // ── Studio payouts ──
-  const RANK = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','Completed'];
+  const RANK = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','BalancePaid','Dispatched','Completed'];
   async function loadPayouts() {
     const el = document.getElementById('payoutList');
     const [{ data: qs, error }, { data: infos }] = await Promise.all([
@@ -440,7 +440,7 @@
   async function loadBookings() {
     const el = document.getElementById('bookingTable');
     const { data, error } = await sb.from('quotes')
-      .select('id, status, event_date, city, quotation_amount, created_at, partners(company_name), quote_contacts(name, phone), payments(amount)')
+      .select('id, status, event_date, city, quotation_amount, created_at, delivery_address, dispatch_note, partners(company_name), quote_contacts(name, phone), payments(amount)')
       .order('created_at', { ascending: false }).limit(300);
     if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
     if (!data.length) { el.innerHTML = '<div class="dash-empty">No bookings yet.</div>'; return; }
@@ -453,9 +453,19 @@
         <td>${esc(q.event_date || '—')}<div style="font-size:11.5px; color:var(--warm-gray);">${esc(q.city)}</div></td>
         <td>${q.quotation_amount ? money(q.quotation_amount) : '—'}</td>
         <td>${money((q.payments || []).reduce((s, p) => s + p.amount, 0))}</td>
-        <td><span class="status-pill status-requested">${esc(q.status)}</span></td>
+        <td><span class="status-pill status-requested">${esc(q.status)}</span>
+          ${q.status === 'Dispatched' ? `<div style="font-size:11.5px; color:var(--warm-gray); margin-top:4px;">📦 ${esc(q.dispatch_note)}</div>
+            <button class="dash-btn" data-delivered="${esc(q.id)}" style="margin-top:6px;">Mark delivered</button>` : ''}
+          ${q.status === 'BalancePaid' ? '<div style="font-size:11.5px; color:var(--warm-gray); margin-top:4px;">Studio to print &amp; dispatch</div>' : ''}</td>
         <td><button class="dash-btn" data-del-quote="${esc(q.id)}" style="border-color:var(--line); color:#9C241D;">Delete</button></td>
       </tr>`).join('')}</tbody></table></div>`;
+    el.querySelectorAll('[data-delivered]').forEach(btn => btn.addEventListener('click', async () => {
+      if (!confirm('Only do this after the client told you (e.g. on a call) that the album and pendrive arrived. Mark as delivered?')) return;
+      btn.disabled = true;
+      const { error } = await sb.rpc('admin_mark_delivered', { p_quote: btn.dataset.delivered });
+      if (error) { btn.disabled = false; alert(SL.errMsg(error)); return; }
+      refreshAllPanels();
+    }));
     el.querySelectorAll('[data-del-quote]').forEach(btn => btn.addEventListener('click', () => {
       const q = data.find(x => x.id === btn.dataset.delQuote);
       const paid = (q.payments || []).reduce((s, p) => s + p.amount, 0);

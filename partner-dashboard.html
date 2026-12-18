@@ -9,7 +9,7 @@
 <title>SynapseLens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=45">
+<link rel="stylesheet" href="css/style.css?v=46">
 <style>
   .revenue-hero{
     background:linear-gradient(135deg, var(--ink), #201c17); border-radius:20px; padding:32px;
@@ -367,9 +367,10 @@
   const STAGE_LABELS = {
     Requested: 'Requested', Quoted: 'Quoted', Declined: 'Declined', Paid: 'Advance Paid', ShootDone: 'Shoot Completed',
     RawUploaded: 'Previews Uploaded', SelectionSubmitted: 'Selection Received', SampleAlbumReady: 'Sample Album Sent',
-    FinalAlbumReady: 'Final Album Sent', Approved: 'Approved by Client', Completed: 'Completed',
+    FinalAlbumReady: 'Final Album Sent', Approved: 'Approved — awaiting balance',
+    BalancePaid: 'Paid — print & dispatch', Dispatched: 'Dispatched', Completed: 'Delivered',
   };
-  const STATUS_ORDER = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','Completed'];
+  const STATUS_ORDER = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','BalancePaid','Dispatched','Completed'];
   function isAtLeast(status, target) { return STATUS_ORDER.indexOf(status || 'Requested') >= STATUS_ORDER.indexOf(target); }
   function getQuote(id) { return quotes.find(q => q.id === id); }
 
@@ -379,7 +380,7 @@
     if (status === 'Quoted') cls = 'status-quoted';
     else if (status === 'Paid' || status === 'Completed' || status === 'Approved') cls = 'status-paid';
     else if (status === 'ShootDone' || status === 'RawUploaded' || status === 'SelectionSubmitted') cls = 'status-progress';
-    else if (status === 'SampleAlbumReady' || status === 'FinalAlbumReady') cls = 'status-ready';
+    else if (status === 'SampleAlbumReady' || status === 'FinalAlbumReady' || status === 'BalancePaid' || status === 'Dispatched') cls = 'status-ready';
     else if (status === 'Declined') cls = 'status-declined';
     return `<span class="status-pill ${cls}">${esc(label)}</span>`;
   }
@@ -677,20 +678,13 @@
       try {
         if (f.size > 50 * 1024 * 1024) throw new Error('larger than 50 MB');
         const id = SL.randomId();
-        const web = await SL.imageToJpeg(f, 1600, 0.82);
-        let path, previewPath;
-        if (stage === 'preview') {
-          path = previewPath = q.id + '/preview/' + id + '.jpg';
-          const { error } = await sb.storage.from('deliveries').upload(previewPath, web, { contentType: 'image/jpeg' });
-          if (error) throw error;
-        } else {
-          path = q.id + '/' + stage + '/' + id + '-' + SL.safeFileName(f.name);
-          previewPath = q.id + '/' + stage + '-web/' + id + '.jpg';
-          const r1 = await sb.storage.from('deliveries').upload(path, f, { contentType: f.type || 'image/jpeg' });
-          if (r1.error) throw r1.error;
-          const r2 = await sb.storage.from('deliveries').upload(previewPath, web, { contentType: 'image/jpeg' });
-          if (r2.error) throw r2.error;
-        }
+        // Only web-size copies go online — originals reach the client on the pendrive
+        const web = await SL.imageToJpeg(f, stage === 'preview' ? 1600 : 2000, 0.82);
+        const folder = stage === 'preview' ? 'preview' : stage + '-web';
+        const path = q.id + '/' + folder + '/' + id + '.jpg';
+        const previewPath = path;
+        const { error: upErr } = await sb.storage.from('deliveries').upload(path, web, { contentType: 'image/jpeg' });
+        if (upErr) throw upErr;
         const { error } = await sb.from('quote_files').insert({ quote_id: q.id, stage, name: f.name, path, preview_path: previewPath, size_bytes: f.size });
         if (error) throw error;
       } catch (err) { failed.push(f.name + ': ' + SL.errMsg(err)); }
@@ -732,14 +726,26 @@
       case 'SelectionSubmitted':
         html = p('<strong>Client\'s selection:</strong>') +
           `<p style="font-size:13.5px; color:var(--graphite); background:var(--paper); padding:12px 14px; border-radius:10px; margin-bottom:16px; white-space:pre-wrap;">${esc(q.selection_notes || 'No notes provided.')}</p>` +
-          p('Upload the edited sample album in full resolution (max 50 MB per photo). The client can download originals once 50% of the quotation is paid.') + picker('sampleUpload', 'Upload Sample Album');
+          p('Upload the edited sample album pages for the client to check. We store a web-size preview only — the client gets originals on the pendrive at the end.') + picker('sampleUpload', 'Upload Sample Album');
         break;
       case 'SampleAlbumReady':
-        html = p('Sample album sent.') + await thumbGrid(q, 'sample') + p('When ready, upload the final album in full resolution.') + picker('finalUpload', 'Upload Final Album');
+        html = p('Sample album sent.') + await thumbGrid(q, 'sample') + p('When ready, upload the final album design (all pages) for the client to approve before you print it.') + picker('finalUpload', 'Upload Final Album');
         break;
-      case 'FinalAlbumReady': html = p('Final album sent. Waiting for the client to approve it.') + await thumbGrid(q, 'final'); break;
-      case 'Approved': html = p('Client approved the final album! Waiting for them to pay the remaining balance.'); break;
-      case 'Completed': html = `<p style="font-size:14px; color:#1E6B44;">✓ Booking completed — full payment received.</p>`; break;
+      case 'FinalAlbumReady': html = p('Final album design sent. Waiting for the client to approve it. <strong>Don\'t print yet.</strong>') + await thumbGrid(q, 'final'); break;
+      case 'Approved': html = p('Client approved the final album design! Waiting for them to pay the remaining balance — we\'ll email you when it\'s confirmed. Don\'t print yet.'); break;
+      case 'BalancePaid':
+        html = `<p style="font-size:14px; color:#1E6B44; margin-bottom:10px;">✓ Paid in full. Please print and dispatch.</p>` +
+          p('1. Print the approved album. 2. Copy <strong>all final edited photos</strong> to a pendrive. 3. Deliver both to:') +
+          `<div style="background:var(--paper); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.6; margin-bottom:14px; white-space:pre-wrap;">${esc(q.delivery_address || 'Address not provided — call the client')}${q.quote_contacts ? '\n' + esc(q.quote_contacts.name) + ' · +91 ' + esc(q.quote_contacts.phone) : ''}</div>` +
+          `<label style="display:block; margin-bottom:10px;"><span style="font-size:13px; font-weight:500;">Courier name &amp; tracking number (or "Hand delivery by …")</span>
+            <input type="text" id="dispatchNoteInput" maxlength="300" placeholder="e.g. DTDC — tracking D12345678" style="width:100%; margin-top:6px; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;"></label>` +
+          '<button type="button" class="dash-btn" id="markDispatchedBtn">Mark as Dispatched</button>';
+        break;
+      case 'Dispatched':
+        html = p(`📦 Dispatched: <strong>${esc(q.dispatch_note || '')}</strong>`) +
+          p('Waiting for the client to confirm they received it. Your final payout is released once delivery is confirmed.');
+        break;
+      case 'Completed': html = `<p style="font-size:14px; color:#1E6B44;">✓ Delivered — booking complete. Your final payout will be sent to your UPI.</p>`; break;
     }
     if (deliveryTargetId !== q.id) return;
     deliveryContent.innerHTML = html;
@@ -755,6 +761,15 @@
       const btn = document.getElementById(id + 'Btn');
       if (btn) btn.addEventListener('click', () => uploadStage(q, stage, document.getElementById(id), btn, next));
     };
+    const markDispatchedBtn = document.getElementById('markDispatchedBtn');
+    if (markDispatchedBtn) markDispatchedBtn.addEventListener('click', async () => {
+      const note = document.getElementById('dispatchNoteInput').value.trim();
+      if (note.length < 3) { alert('Add the courier name and tracking number (or "Hand delivery").'); return; }
+      markDispatchedBtn.disabled = true;
+      const { error } = await sb.rpc('partner_mark_dispatched', { p_quote: q.id, p_note: note });
+      if (error) { markDispatchedBtn.disabled = false; alert(SL.errMsg(error)); return; }
+      await refreshAll(); renderDeliveryModal();
+    });
     bind('rawUpload', 'preview', 'RawUploaded');
     bind('sampleUpload', 'sample', 'SampleAlbumReady');
     bind('finalUpload', 'final', 'FinalAlbumReady');
