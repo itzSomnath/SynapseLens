@@ -204,7 +204,7 @@
 
 <script src="js/vendor/supabase-2.120.1.js"></script>
 <script src="js/config.js?v=40"></script>
-<script src="js/common.js?v=40"></script>
+<script src="js/common.js?v=41"></script>
 <script>
   const sb = SL.sb;
   const params = new URLSearchParams(location.search);
@@ -230,14 +230,15 @@
 
   async function goAfterLogin(user, title, subtitle) {
     const { data: profile } = await sb.from('profiles').select('role, full_name').eq('id', user.id).maybeSingle();
+    if (!profile) { await SL.signOut(); showError('This account no longer exists. Please create a new account.'); return; }
     const role = profile ? profile.role : 'client';
     const dest = role === 'client' ? (redirectParam || 'dashboard.html') : SL.homeFor(role);
     await SL.showTransition(title || ('Welcome back, ' + ((profile && profile.full_name) || '').split(' ')[0] + '!'), subtitle || '', 1300);
     window.location.href = dest;
   }
 
-  // Already logged in? Skip the form.
-  SL.getUser().then((u) => { if (u) goAfterLogin(u, 'Welcome back!'); });
+  // Already logged in (with an account that still exists)? Skip the form.
+  SL.getProfile().then((p) => { if (p) goAfterLogin({ id: p.id }, 'Welcome back!'); }).catch(() => SL.signOut());
 
   function applyMode() {
     form.hidden = false;

@@ -70,7 +70,12 @@
       const user = await this.getUser();
       if (!user) return null;
       const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      if (error) throw error;
+      if (error) {
+        // Stored login belongs to a deleted/expired account → forget it
+        if (/jwt|token|not.*exist|sub claim/i.test(error.message || '')) await this.signOut();
+        throw error;
+      }
+      if (!data) await this.signOut();   // account was removed
       return data;
     },
 
