@@ -191,41 +191,52 @@
         });
       }
 
-      const user = this.cachedUser();
-      const meta = (user && user.user_metadata) || {};
-      const isPartner = meta.role === 'partner';
-      const active = user ? {
-        name: (isPartner ? meta.company_name : meta.full_name) || (user.email || '').split('@')[0],
-        dashboardUrl: isPartner ? 'partner-dashboard.html' : 'dashboard.html',
-        label: isPartner ? 'Partner Dashboard' : 'Dashboard',
-      } : null;
-      const loggedIn = !!active;
+      const render = (user) => {
+        const meta = (user && user.user_metadata) || {};
+        const isPartner = meta.role === 'partner';
+        const active = user ? {
+          name: (isPartner ? meta.company_name : meta.full_name) || (user.email || '').split('@')[0],
+          dashboardUrl: isPartner ? 'partner-dashboard.html' : 'dashboard.html',
+          label: isPartner ? 'Partner Dashboard' : 'Dashboard',
+        } : null;
+        const loggedIn = !!active;
 
-      const $ = (id) => document.getElementById(id);
-      const greeting = $('userGreeting'), greetingMobile = $('userGreetingMobile');
-      const loginBtn = $('openLogin'), registerBtn = $('openRegister'), dashboardLink = $('dashboardLink');
-      const loginBtnMobile = $('openLoginMobile'), registerBtnMobile = $('openRegisterMobile'), dashboardLinkMobile = $('dashboardLinkMobile');
+        const $ = (id) => document.getElementById(id);
+        const greeting = $('userGreeting'), greetingMobile = $('userGreetingMobile');
+        const loginBtn = $('openLogin'), registerBtn = $('openRegister'), dashboardLink = $('dashboardLink');
+        const loginBtnMobile = $('openLoginMobile'), registerBtnMobile = $('openRegisterMobile'), dashboardLinkMobile = $('dashboardLinkMobile');
 
-      if (greeting && greetingMobile && dashboardLink && loginBtn && registerBtn) {
-        greeting.hidden = !loggedIn;
-        greetingMobile.hidden = !loggedIn;
-        if (loggedIn) {
-          const hi = 'Hi, ' + String(active.name).split(' ')[0];
-          greeting.textContent = hi;
-          greetingMobile.textContent = hi;
-          dashboardLink.href = active.dashboardUrl;
-          dashboardLink.textContent = active.label;
-          if (dashboardLinkMobile) {
-            dashboardLinkMobile.href = active.dashboardUrl;
-            dashboardLinkMobile.textContent = active.label;
+        if (greeting && greetingMobile && dashboardLink && loginBtn && registerBtn) {
+          greeting.hidden = !loggedIn;
+          greetingMobile.hidden = !loggedIn;
+          if (loggedIn) {
+            const hi = 'Hi, ' + String(active.name).split(' ')[0];
+            greeting.textContent = hi;
+            greetingMobile.textContent = hi;
+            dashboardLink.href = active.dashboardUrl;
+            dashboardLink.textContent = active.label;
+            if (dashboardLinkMobile) {
+              dashboardLinkMobile.href = active.dashboardUrl;
+              dashboardLinkMobile.textContent = active.label;
+            }
           }
+          loginBtn.hidden = loggedIn;
+          registerBtn.hidden = loggedIn;
+          dashboardLink.hidden = !loggedIn;
+          if (loginBtnMobile) loginBtnMobile.hidden = loggedIn;
+          if (registerBtnMobile) registerBtnMobile.hidden = loggedIn;
+          if (dashboardLinkMobile) dashboardLinkMobile.hidden = !loggedIn;
         }
-        loginBtn.hidden = loggedIn;
-        registerBtn.hidden = loggedIn;
-        dashboardLink.hidden = !loggedIn;
-        if (loginBtnMobile) loginBtnMobile.hidden = loggedIn;
-        if (registerBtnMobile) registerBtnMobile.hidden = loggedIn;
-        if (dashboardLinkMobile) dashboardLinkMobile.hidden = !loggedIn;
+      };
+      const cached = this.cachedUser();
+      render(cached);
+      // A stored login can outlive its account (deleted or expired) — check with the server
+      if (cached && this.sb) {
+        this.sb.auth.getUser().then(({ data, error }) => {
+          // Only on a definite "this login is invalid" answer — never because of a network hiccup
+          const invalid = error ? ([401, 403].includes(error.status) || /jwt|sub claim|not.*exist|session/i.test(error.message || '')) : !(data && data.user);
+          if (invalid) this.signOut().catch(() => {}).finally(() => render(null));
+        });
       }
     },
   };

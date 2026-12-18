@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=45">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#browse">Browse</a>
+    <a href="index.html#categories">Categories</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="partner-login.html?mode=register">Become a Partner</a>
+  </div>
+  <div class="nav-cta">
+    <span id="userGreeting" class="user-greeting" hidden></span>
+    <a href="dashboard.html" class="btn btn-ghost" id="dashboardLink" hidden>Dashboard</a>
+    <a href="login.html" class="btn btn-ghost" id="openLogin">Log In</a>
+    <a href="login.html?mode=register" class="btn btn-gold" id="openRegister">Get Started</a>
+  </div>
+  <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html#browse">Browse Companies</a>
+  <a href="index.html#categories">Categories</a>
+  <a href="how-it-works.html">How it works</a>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="partner-login.html?mode=register">Become a Partner</a>
+  <hr>
+  <span id="userGreetingMobile" class="user-greeting" hidden></span>
+  <a href="dashboard.html" class="btn btn-ghost" id="dashboardLinkMobile" hidden>Dashboard</a>
+  <a href="login.html" class="btn btn-ghost" id="openLoginMobile">Log In</a>
+  <a href="login.html?mode=register" class="btn btn-gold" id="openRegisterMobile">Get Started</a>
+</div>
+
+<header class="page-hero">
+  <div class="eyebrow">How It Works</div>
+  <h1>From search to your final album, <em>in 8 simple steps</em>.</h1>
+  <p class="sub">Find a verified photographer, pay safely by UPI, and get every photo in one place. Here's exactly what happens at each step.</p>
+  <div class="hiw-jump">
+    <a href="#find">Find</a><a href="#quote">Quote</a><a href="#pay">Pay</a><a href="#delivery">Photos</a><a href="#download">Download</a>
+  </div>
+</header>
+
+<main class="page-content">
+
+  <section class="hiw-step" id="find">
+    <div class="hiw-num">1</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">No account needed</div>
+      <h2>Find your photographer</h2>
+      <p>Open the <a href="index.html#browse">homepage search</a> and choose your <strong>city</strong>, <strong>category</strong> (Wedding, Pre-Wedding, Birthday…), <strong>budget</strong> and <strong>event date</strong>. Every studio you see has been checked by our team.</p>
+      <ul class="hiw-list">
+        <li>Tap <strong>View Portfolio</strong> to see their real work, experience, starting price and reviews from past clients.</li>
+        <li>Tap the <strong>♥</strong> to save studios you like — they stay in your dashboard under <em>Saved Companies</em>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">2</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">One time · 1 minute</div>
+      <h2>Create your free account</h2>
+      <p>Click <a href="login.html?mode=register"><strong>Get Started</strong></a>, enter your name, phone, email and a password (8+ characters with letters and numbers). We email you a <strong>6-digit code</strong> — enter it and you're in.</p>
+      <p class="hiw-note">Forgot your password? Use <em>Forgot password?</em> on the sign-in page and we'll email you a code to set a new one.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="quote">
+    <div class="hiw-num">3</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Free · no obligation</div>
+      <h2>Request a quote</h2>
+      <p>Click <strong>Request Quote</strong> on a studio and tell them what you need:</p>
+      <ul class="hiw-list">
+        <li><strong>Events</strong> with dates — add as many as you like (Haldi, Wedding, Reception…)</li>
+        <li><strong>Location</strong> and whether you want <strong>drone coverage</strong></li>
+        <li>Any special requests in the message box</li>
+      </ul>
+      <p class="hiw-note">Tip: ask 2–3 studios and compare. Your phone number stays private until you confirm a booking.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">4</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">We email you</div>
+      <h2>Review the quotation</h2>
+      <p>When the studio replies you get an email. Open <strong>Dashboard → My Requests</strong> to see the total price, the advance needed to lock your date, and any notes or PDF from the studio. Not right for you? Just tap <strong>Decline</strong>.</p>
+      <div class="hiw-example">
+        <div><span>Total quotation</span><strong>₹60,000</strong></div>
+        <div><span>Advance (25%) to confirm</span><strong>₹15,000</strong></div>
+        <div><span>Balance after final album</span><strong>₹45,000</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="pay">
+    <div class="hiw-num">5</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">UPI · GPay · PhonePe · Paytm · any bank app</div>
+      <h2>Pay the advance by UPI QR</h2>
+      <ol class="hiw-list numbered">
+        <li>Tap <strong>Pay Advance</strong>. A QR code appears with the exact amount already filled in.</li>
+        <li>Scan it with any UPI app — or on your phone, tap <strong>Open UPI app</strong>.</li>
+        <li>After paying, copy the <strong>12-digit UTR / UPI Ref. No.</strong> from the payment details in your app.</li>
+        <li>Paste it on SynapseLens and tap <strong>I've paid — submit for verification</strong>.</li>
+      </ol>
+      <p>We check the payment and confirm it, usually within a few hours. You'll get a <strong>Payment confirmed</strong> email, and the studio's <strong>owner name and phone number</strong> appear in your dashboard so you can plan the shoot together.</p>
+      <p class="hiw-note">Where's the UTR? In GPay open the payment → <em>UPI transaction ID</em>. In PhonePe → <em>Transaction details → UTR</em>. In Paytm → <em>UPI Ref. No.</em></p>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="delivery">
+    <div class="hiw-num">6</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Everything inside your dashboard</div>
+      <h2>Shoot day and your photos</h2>
+      <p>We remind you and the studio 2 days before the event. After the shoot, open <strong>View Delivery</strong> on your booking — you get an email at every stage:</p>
+      <div class="hiw-track">
+        <div><b>Shoot completed</b><span>Studio marks the shoot done</span></div>
+        <div><b>Previews ready</b><span>Browse previews and send the studio your favourites</span></div>
+        <div><b>Sample album</b><span>Check the edit — call the studio for any changes</span></div>
+        <div><b>Final album</b><span>Review it and tap <em>Approve Final Album</em></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="download">
+    <div class="hiw-num">7</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Full resolution</div>
+      <h2>Pay the balance and download</h2>
+      <p>After you approve, pay the remaining balance the same way — QR, then UTR. Once it's confirmed your booking is <strong>Completed</strong> and you can download every original, full-resolution photo one by one or with <strong>Download all</strong>.</p>
+      <p class="hiw-note">Originals unlock once at least half of the total is paid. Before that you can view web-size previews.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">8</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Help others choose</div>
+      <h2>Leave a review</h2>
+      <p>Rate your studio from 1 to 5 stars and share a few words. Your review appears on their portfolio page and helps other families pick the right photographer.</p>
+    </div>
+  </section>
+
+  <section class="hiw-safe">
+    <div>
+      <div class="eyebrow">Why book through SynapseLens</div>
+      <h2>Your money is released only as the work is delivered.</h2>
+    </div>
+    <div class="hiw-safe-grid">
+      <div><b>You pay SynapseLens</b><span>Not a stranger's personal account. Every payment is verified and recorded.</span></div>
+      <div><b>Studios are paid step by step</b><span>Their advance share after the shoot, the rest only after you approve your album.</span></div>
+      <div><b>Verified studios only</b><span>We check each studio's work and call the owner before they're listed.</span></div>
+      <div><b>One place for everything</b><span>Quotes, payments, previews and downloads — all in your dashboard.</span></div>
+    </div>
+  </section>
+
+  <div class="faq-group" style="margin-top:56px;">
+    <div class="faq-group-title">Quick answers</div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">Can I cancel a booking?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Yes. How much of the advance comes back depends on how early you cancel — see our <a href="refund.html">Refund &amp; Cancellation Policy</a>.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">My payment isn't confirmed yet. What should I do?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Verification usually takes a few hours. If we can't match your payment, you'll get an email with the reason and can submit the correct UTR from your dashboard. Still stuck? <a href="contact.html">Contact support</a> with a screenshot of the payment.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">Is there any fee for clients?<span class="faq-icon">+</span></button>
+      <div class="faq-a">No. Searching, requesting quotes and using your dashboard are free. You only pay the studio's quoted price.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">I'm a photographer. How do I join?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Register your studio on the <a href="partner-login.html?mode=register">partner page</a>, upload at least 6 of your best photos, and our team will verify you — usually within 24–48 hours. There's no listing fee.</div>
+    </div>
+  </div>
+
+  <div class="cta-band" style="margin-top:40px;">
+    <h2>Ready to find your photographer?</h2>
+    <p>Browse verified studios near you — it's free to request quotes.</p>
+    <div class="cta-buttons">
+      <a href="index.html#browse" class="btn-cta-primary">Browse Companies</a>
+      <a href="login.html?mode=register" class="btn-cta-ghost">Create Free Account</a>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div class="foot-top-line"></div>
+  <div class="foot-grid">
+    <div class="foot-col foot-brand">
+      <a href="index.html" class="logo" style="margin-bottom:16px;">
+        <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+        SynapseLens
+      </a>
+      <p class="foot-tagline">Bringing Moments to the Right Lens.<br>India's verified photography marketplace — Find. Compare. Book.</p>
+      <div class="foot-social">
+        <a href="mailto:synapselens2025@gmail.com" aria-label="Email SynapseLens" title="synapselens2025@gmail.com" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </a>
+        <a href="about.html" aria-label="About SynapseLens" title="About SynapseLens" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>
+        </a>
+        <a href="faqs.html" aria-label="SynapseLens FAQs" title="Frequently Asked Questions" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="foot-col"><h4>Explore</h4>
+      <a href="index.html#browse">Browse Companies</a><a href="index.html#categories">Categories</a><a href="how-it-works.html">How It Works</a><a href="faqs.html">FAQs</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About Us</a><a href="partner-login.html?mode=register">Become a Partner</a><a href="partner-login.html">Partner Login</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div>© 2026 SynapseLens. All rights reserved. · Founded by Somnath Low &amp; Mrigangshi Ghosh · West Bengal, India</div>
+    <a href="#" class="foot-top-link mono">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="js/config.js?v=44"></script>
+<script src="js/common.js?v=46"></script>
+<script>
+  SL.initNav();
+  document.querySelectorAll('.faq-q').forEach((btn) => {
+    btn.addEventListener('click', () => btn.closest('.faq-item').classList.toggle('open'));
+  });
+</script>
+</body>
+</html>
