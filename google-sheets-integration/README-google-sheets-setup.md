@@ -360,7 +360,7 @@ payment gateway — but now feels like a real checkout with method choice.
    like the other icons, which survives copy-paste reliably.
 
 2. **`SITE_URL` updated** to your real hosted site:
-   `https://itzsomnath.github.io/SynapseLens` — email buttons now link
+   `https://synapselens.vercel.app` — email buttons now link
    to your actual live site instead of a placeholder.
 
 3. **Duplicate "New Partner Alert" emails fixed** — if the same email
@@ -380,7 +380,7 @@ payment gateway — but now feels like a real checkout with method choice.
 
 1. **Real logo everywhere** — replaced the emoji-based logo badge in emails
    with your actual logo image, pulled live from
-   `https://itzsomnath.github.io/SynapseLens/media/photos/synapselens-icon.png`.
+   `https://synapselens.vercel.app/media/photos/synapselens-icon.png`.
    The same file now also replaces the site's nav/footer logo and favicons
    (background made transparent, auto-cropped).
 

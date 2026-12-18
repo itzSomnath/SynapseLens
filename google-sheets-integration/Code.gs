@@ -37,7 +37,7 @@
 // Netlify, Vercel, your own domain, etc.) so the buttons in emails actually
 // link back to your site. Leave as-is if you're still testing locally —
 // the buttons will just not be clickable links until this is set.
-var SITE_URL = "https://itzsomnath.github.io/SynapseLens";
+var SITE_URL = "https://synapselens.vercel.app";
 
 function testEmailToMyself() {
   var myEmail = "YOUR_EMAIL_HERE"; // ← change this to your own email, then Run
