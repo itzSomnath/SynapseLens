@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>SynapseLens — Find. Compare. Book. India's Verified Photography Marketplace</title>
+<meta name="description" content="SynapseLens connects you with verified photography companies across India. Compare real portfolios and pricing, book securely with milestone payments. Launching in Durgapur, Asansol & Kolkata.">
+<meta property="og:title" content="SynapseLens — Find. Compare. Book.">
+<meta property="og:description" content="India's verified photography marketplace. Compare studios, book with milestone-protected payments.">
+<meta property="og:image" content="media/photos/synapselens-logo-full.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="#browse">Browse</a>
+    <a href="#categories">Categories</a>
+    <a href="#how">How It Works</a>
+    <a href="about.html">About</a>
+    <a href="partner-login.html?mode=register">Become a Partner</a>
+  </div>
+  <div class="nav-cta">
+    <span id="userGreeting" class="user-greeting" hidden></span>
+    <a href="dashboard.html" class="btn btn-ghost" id="dashboardLink" hidden>Dashboard</a>
+    <a href="login.html" class="btn btn-ghost" id="openLogin">Log In</a>
+    <a href="login.html?mode=register" class="btn btn-gold" id="openRegister">Get Started</a>
+  </div>
+  <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#browse">Browse Companies</a>
+  <a href="#categories">Categories</a>
+  <a href="#how">How It Works</a>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="partner-login.html?mode=register">Become a Partner</a>
+  <hr>
+  <span id="userGreetingMobile" class="user-greeting" hidden></span>
+  <a href="dashboard.html" class="btn btn-ghost" id="dashboardLinkMobile" hidden>Dashboard</a>
+  <a href="login.html" class="btn btn-ghost" id="openLoginMobile">Log In</a>
+  <a href="login.html?mode=register" class="btn btn-gold" id="openRegisterMobile">Get Started</a>
+</div>
+
+<!-- ═════════ HERO ═════════ -->
+<section class="hero">
+  <div class="iris-wrap" id="iris"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-eyebrow"><span class="live-dot"></span> Now launching in Durgapur · Asansol · Kolkata</div>
+  <h1>Every story deserves<br>a photographer who <em>sees it right.</em></h1>
+  <p class="sub">India's verified photography marketplace. Compare real portfolios and honest pricing, then book your shoot with milestone-protected payments — all in one place.</p>
+  <div class="hero-tagline mono">Find<span>.</span> Compare<span>.</span> Book<span>.</span></div>
+
+  <form class="search-panel" id="searchForm">
+    <label class="search-field">
+      <div class="label">City</div>
+      <select name="city" id="searchCity" class="val-input">
+        <option value="">All cities</option>
+        <option value="Durgapur">Durgapur, WB</option>
+        <option value="Asansol">Asansol, WB</option>
+        <option value="Kolkata">Kolkata, WB</option>
+      </select>
+    </label>
+    <label class="search-field">
+      <div class="label">Category</div>
+      <select name="category" id="searchCategory" class="val-input">
+        <option value="">All categories</option>
+        <option value="Wedding Photography">Wedding Photography</option>
+        <option value="Pre-Wedding &amp; Engagement">Pre-Wedding &amp; Engagement</option>
+        <option value="Birthday &amp; Baby Shoot">Birthday &amp; Baby Shoot</option>
+        <option value="Maternity &amp; Family Portraits">Maternity &amp; Family</option>
+        <option value="Corporate Photography">Corporate &amp; Events</option>
+        <option value="Product Photography">Product &amp; E-commerce</option>
+        <option value="Real Estate Photography">Real Estate &amp; Hotels</option>
+        <option value="Food &amp; Restaurant">Food &amp; Restaurant</option>
+        <option value="Fashion &amp; Jewellery">Fashion &amp; Jewellery</option>
+        <option value="Drone &amp; Cinematography">Drone &amp; Cinematography</option>
+      </select>
+    </label>
+    <label class="search-field">
+      <div class="label">Budget</div>
+      <select name="budget" class="val-input">
+        <option value="">Any budget</option>
+        <option value="0-50000">Under ₹50k</option>
+        <option value="50000-90000">₹50k – ₹90k</option>
+        <option value="90000-150000">₹90k – ₹1.5L</option>
+        <option value="150000-999999999">₹1.5L+</option>
+      </select>
+    </label>
+    <label class="search-field">
+      <div class="label">Event Date</div>
+      <input type="date" name="eventDate" class="val-input">
+    </label>
+    <button type="submit" class="search-submit">Search <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+  </form>
+  <div class="trust-strip">
+    <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>100% verified</strong><span>Every partner checked</span></div></div>
+    <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><strong>Milestone payments</strong><span>Your money stays protected</span></div></div>
+    <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg><div><strong>Honest pricing</strong><span>No hidden charges</span></div></div>
+    <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><strong>3 launch cities</strong><span>West Bengal first</span></div></div>
+  </div>
+</section>
+
+<!-- ═════════ PROBLEM / SOLUTION ═════════ -->
+<section id="why" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">Why SynapseLens</div>
+      <h2>Booking a photographer shouldn't take ten phone calls and a leap of faith.</h2>
+    </div>
+    <p>India's photography industry is talented but scattered. We bring clients and verified studios onto one trusted platform — and fix the problems on both sides.</p>
+  </div>
+  <div class="problem-grid reveal">
+    <div class="problem-card">
+      <div class="problem-tag">For clients</div>
+      <h3>What's broken today</h3>
+      <ul class="x-list">
+        <li>No trusted place to find good photographers</li>
+        <li>Fake or exaggerated portfolios</li>
+        <li>Unclear, inconsistent pricing</li>
+        <li>No easy way to compare studios</li>
+        <li>Hard to find anyone in a new city</li>
+      </ul>
+    </div>
+    <div class="problem-card">
+      <div class="problem-tag">For studios</div>
+      <h3>What studios struggle with</h3>
+      <ul class="x-list">
+        <li>Inconsistent flow of new clients</li>
+        <li>High advertising &amp; social media costs</li>
+        <li>Time lost on scattered inquiries</li>
+        <li>Hard to build trust with new clients</li>
+        <li>Difficult to grow beyond their home city</li>
+      </ul>
+    </div>
+    <div class="problem-card solve">
+      <div class="problem-tag">The SynapseLens way</div>
+      <h3>One platform solves both</h3>
+      <ul class="check-list">
+        <li>Verified partners with real portfolios</li>
+        <li>Transparent price ranges, side by side</li>
+        <li>Quotes, booking &amp; support in one place</li>
+        <li>Payments released only on milestones</li>
+        <li>Studios get leads without ad spend</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ CATEGORIES ═════════ -->
+<section id="categories" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">Browse by Occasion</div>
+      <h2>Whatever the moment, there's a right lens for it.</h2>
+    </div>
+    <p>From your wedding day to your brand launch — pick a category to see matching verified studios.</p>
+  </div>
+
+  <div class="cat-group reveal">
+    <div class="cat-group-label"><span>B2C</span> For you &amp; your family</div>
+    <div class="cat-grid" id="catGridPersonal"></div>
+  </div>
+  <div class="cat-group reveal">
+    <div class="cat-group-label"><span>B2B</span> For businesses &amp; brands</div>
+    <div class="cat-grid" id="catGridBusiness"></div>
+  </div>
+</section>
+
+<!-- ═════════ FEATURED PARTNERS ═════════ -->
+<section id="browse" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">Verified Partners</div>
+      <h2>Studios you can actually trust.</h2>
+    </div>
+    <p>Every company on SynapseLens is reviewed for portfolio authenticity, reliability and pricing transparency before it goes live.</p>
+  </div>
+  <p id="searchStatus" class="search-status" hidden></p>
+  <div class="company-scroll reveal" id="companyScrollContainer"></div>
+</section>
+
+<!-- ═════════ HOW IT WORKS ═════════ -->
+<section id="how" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">The Process</div>
+      <h2>From search to delivery, in five simple steps.</h2>
+    </div>
+    <p>We handle the inquiry, quotation and coordination. Your chosen studio handles the creative work.</p>
+  </div>
+  <div class="steps reveal">
+    <div class="step"><div class="idx">01</div><h3>Search &amp; compare</h3><p>Filter by city, occasion, budget and date. Compare portfolios and price ranges side by side.</p></div>
+    <div class="step"><div class="idx">02</div><h3>Request a quote</h3><p>Send one brief — even for multi-day events — and get a tailored quotation.</p></div>
+    <div class="step"><div class="idx">03</div><h3>Book &amp; pay advance</h3><p>Lock your date by paying a secure advance to SynapseLens — not directly to the studio.</p></div>
+    <div class="step"><div class="idx">04</div><h3>Shoot &amp; select</h3><p>Your studio shoots and uploads previews. Pick your favourites online.</p></div>
+    <div class="step"><div class="idx">05</div><h3>Approve &amp; download</h3><p>Approve your final album, clear the balance and download full-resolution files.</p></div>
+  </div>
+</section>
+
+<!-- ═════════ PAYMENT SAFETY ═════════ -->
+<section id="payments" class="wrap">
+  <div class="pay-band reveal">
+    <div class="pay-copy">
+      <div class="eyebrow">Milestone-Protected Payments</div>
+      <h2>Your money is released only when the work is done.</h2>
+      <p>You pay SynapseLens, not a stranger. We confirm every booking milestone before the partner studio gets paid — giving you a single point of accountability if anything goes wrong.</p>
+      <div class="pay-methods">
+        <span>UPI</span><span>Credit Card</span><span>Debit Card</span><span>Net Banking</span>
+      </div>
+    </div>
+    <ol class="flow">
+      <li><span class="flow-n">1</span><div><strong>You pay SynapseLens</strong><small>Advance to lock your date</small></div></li>
+      <li><span class="flow-n">2</span><div><strong>We confirm milestones</strong><small>Shoot done, previews delivered</small></div></li>
+      <li><span class="flow-n">3</span><div><strong>Studio delivers the work</strong><small>Shoot, edit &amp; final album</small></div></li>
+      <li><span class="flow-n">4</span><div><strong>Partner gets paid</strong><small>Released after your approval</small></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═════════ OUR PROMISE (honest — no fake reviews) ═════════ -->
+<section id="promise" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">Our Promise</div>
+      <h2>We're new — so we'd rather make promises than fake reviews.</h2>
+    </div>
+    <p>SynapseLens is launching fresh. Instead of claiming a track record we don't have yet, here's exactly what we commit to, in writing.</p>
+  </div>
+  <div class="promise-grid reveal">
+    <div class="promise-card"><div class="p-ic">01</div><h3>Written agreements, always</h3><p>Every partner signs an agreement covering payment timelines, cancellations and responsibilities.</p></div>
+    <div class="promise-card"><div class="p-ic">02</div><h3>No hidden charges</h3><p>What you see on the quotation is what you pay. Our commission comes from the partner side, agreed upfront.</p></div>
+    <div class="promise-card"><div class="p-ic">03</div><h3>Real people, real support</h3><p>Early clients and partners deal directly with the founding team — no call centres, no runaround.</p></div>
+    <div class="promise-card"><div class="p-ic">04</div><h3>Fair dispute resolution</h3><p>If something goes wrong, we mediate using the signed agreement as the reference point.</p></div>
+  </div>
+</section>
+
+<!-- ═════════ ROADMAP ═════════ -->
+<section id="roadmap" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">Where We Operate</div>
+      <h2>City by city. Quality first.</h2>
+    </div>
+    <p>We expand only as fast as quality can be maintained — proving the model with founding partners before going nationwide.</p>
+  </div>
+  <div class="roadmap reveal">
+    <div class="phase active"><div class="phase-n mono">Phase 1 · Now</div><h3>Durgapur, Asansol &amp; Kolkata</h3><p>Onboarding founding partner studios.</p></div>
+    <div class="phase"><div class="phase-n mono">Phase 2</div><h3>All of West Bengal</h3><p>Every major city and destination hub.</p></div>
+    <div class="phase"><div class="phase-n mono">Phase 3</div><h3>Metro India</h3><p>Delhi, Mumbai, Bengaluru, Hyderabad, Chennai.</p></div>
+    <div class="phase"><div class="phase-n mono">Phase 4</div><h3>All India</h3><p>India's most trusted creative services marketplace.</p></div>
+  </div>
+</section>
+
+<!-- ═════════ TEAM ═════════ -->
+<section id="team" class="wrap">
+  <div class="section-head reveal">
+    <div>
+      <div class="eyebrow">The People Behind It</div>
+      <h2>Built by people who understand the craft — not just the commission.</h2>
+    </div>
+    <a href="about.html" class="text-link">Read our story →</a>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="team-avatar">SL</div>
+      <div>
+        <div class="team-role mono">Founder</div>
+        <h3>Somnath Low</h3>
+        <p>Leads SynapseLens end to end — technology, operations and partner relationships.</p>
+        <div class="team-badges">
+          <span>NASA Space Apps Challenge — Winner</span>
+          <span>WB Photography Competition — 2nd Place</span>
+          <span>Recommended by Scaler</span>
+        </div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar alt">MG</div>
+      <div>
+        <div class="team-role mono">Co-Founder</div>
+        <h3>Mrigangshi Ghosh</h3>
+        <p>Co-founder of SynapseLens — building a trusted, client-first way for India to discover and book photographers.</p>
+        <div class="team-badges">
+          <span>Founding Team</span>
+          <span>West Bengal, India</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ PARTNER CTA ═════════ -->
+<section id="partner" class="wrap">
+  <div class="cta-band reveal">
+    <div class="eyebrow" style="color:var(--gold-light);">Founding Partner Programme</div>
+    <h2>Run a photography studio? Get discovered — without spending on ads.</h2>
+    <p>Join our first group of Founding Partners in Durgapur, Asansol and Kolkata. Zero upfront fee, lower introductory commission, and priority placement as we grow.</p>
+    <div class="cta-perks">
+      <span>✓ No joining fee</span><span>✓ Lower intro commission</span><span>✓ Priority placement</span><span>✓ No lock-in</span>
+    </div>
+    <div class="cta-buttons">
+      <a href="partner-login.html?mode=register" class="btn-cta-primary" id="openPartnerCta">Become a Founding Partner</a>
+      <a href="faqs.html" class="btn-cta-ghost">Read Partner FAQs</a>
+    </div>
+    <p class="cta-foot">
+      Already a partner? <a href="partner-login.html">Sign in to your business dashboard</a>
+    </p>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="foot-top-line"></div>
+  <div class="foot-grid">
+    <div class="foot-col foot-brand">
+      <a href="index.html" class="logo" style="margin-bottom:16px;">
+        <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+        SynapseLens
+      </a>
+      <p class="foot-tagline">Bringing Moments to the Right Lens.<br>India's verified photography marketplace — Find. Compare. Book.</p>
+      <div class="foot-social">
+        <a href="mailto:synapselens2025@gmail.com" aria-label="Email SynapseLens" title="synapselens2025@gmail.com" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </a>
+        <a href="about.html" aria-label="About SynapseLens" title="About SynapseLens" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>
+        </a>
+        <a href="faqs.html" aria-label="SynapseLens FAQs" title="Frequently Asked Questions" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="foot-col"><h4>Explore</h4>
+      <a href="index.html#browse">Browse Companies</a><a href="index.html#categories">Categories</a><a href="index.html#how">How It Works</a><a href="faqs.html">FAQs</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About Us</a><a href="partner-login.html?mode=register">Become a Partner</a><a href="partner-login.html">Partner Login</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div>© 2026 SynapseLens. All rights reserved. · Founded by Somnath Low &amp; Mrigangshi Ghosh · West Bengal, India</div>
+    <a href="#" class="foot-top-link mono">Back to top ↑</a>
+  </div>
+</footer>
+
+
+<div class="modal-overlay" id="modalOverlay">
+
+  <div class="modal" id="modal-quote" hidden>
+    <button type="button" class="modal-close" data-close>&times;</button>
+    <h3>Request a quote</h3>
+    <p class="modal-sub">Sending your brief to <strong data-quote-company>this company</strong>.</p>
+    <form data-form="quote">
+      <label>Your name<input type="text" name="name" required placeholder="Your name"></label>
+      <label>Phone
+        <div class="phone-input">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" name="phone" required pattern="[0-9]{10}" maxlength="10" placeholder="98xxxxxxxx">
+        </div>
+      </label>
+
+      <div class="field-group-label">Event(s)</div>
+      <div id="eventsList" data-events-list>
+        <div class="event-row">
+          <input type="text" name="eventName" placeholder="Event name (e.g. Wedding Ceremony)" required>
+          <input type="date" name="eventDate" required>
+        </div>
+      </div>
+      <button type="button" class="add-event-btn" data-add-event>+ Add another event</button>
+
+      <div class="field-group-label">Event Location</div>
+      <label>Address Line<input type="text" name="address" required placeholder="Venue / house no. / street"></label>
+      <div class="event-row" style="margin-bottom:16px;">
+        <input type="text" name="city" required placeholder="City">
+        <input type="text" name="state" required placeholder="State" value="West Bengal">
+      </div>
+
+      <label class="toggle-row">
+        <span>Drone coverage needed?</span>
+        <span class="yn-toggle">
+          <input type="radio" name="droneCoverage" value="No" checked> No
+          <input type="radio" name="droneCoverage" value="Yes"> Yes
+        </span>
+      </label>
+
+      <label>Message<textarea name="message" rows="3" placeholder="Anything else they should know"></textarea></label>
+      <p class="form-error" data-error hidden></p>
+      <button type="submit" class="btn-cta-primary full">Send Request</button>
+    </form>
+  </div>
+
+  <div class="modal modal-success" id="modal-success" hidden>
+    <button type="button" class="modal-close" data-close>&times;</button>
+    <div class="success-icon">✓</div>
+    <h3 data-success-title>Done</h3>
+    <p data-success-body class="modal-sub"></p>
+    <button type="button" class="btn-cta-primary full" data-close>Close</button>
+  </div>
+
+</div>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script src="js/script.js?v=40"></script>
+</body>
+</html>

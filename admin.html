@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>Admin — SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+<style>
+  .admin-filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+  .admin-filters button{padding:8px 16px; border-radius:100px; border:1px solid var(--line); background:#fff; font-family:inherit; font-size:13px; cursor:pointer;}
+  .admin-filters button.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .studio-card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:14px; display:grid; grid-template-columns:72px 1fr auto; gap:18px; align-items:start;}
+  .studio-card img.logo{width:72px; height:72px; object-fit:cover; border-radius:12px; border:1px solid var(--line); background:var(--paper);}
+  .studio-card .ph{width:72px; height:72px; border-radius:12px; background:var(--paper); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-size:26px; color:var(--warm-gray);}
+  .studio-card h3{font-size:17px; margin-bottom:4px;}
+  .studio-card .meta{font-size:13px; color:var(--graphite); line-height:1.6;}
+  .studio-card .thumbs{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+  .studio-card .thumbs img{width:54px; height:54px; object-fit:cover; border-radius:8px;}
+  .studio-actions{display:flex; flex-direction:column; gap:8px; min-width:170px;}
+  .studio-actions label{font-size:12px; color:var(--warm-gray); display:flex; align-items:center; gap:6px;}
+  .studio-actions input{width:64px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font-family:inherit;}
+  .admin-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px;}
+  @media (max-width:900px){ .admin-kpis{grid-template-columns:repeat(2,1fr);} .studio-card{grid-template-columns:1fr;} }
+  .msg-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:12px;}
+  .msg-card.handled{opacity:0.55;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens <span class="mono" style="font-size:11px; color:var(--gold); margin-left:6px;">ADMIN</span>
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <a href="index.html" class="btn btn-ghost">View Site</a>
+    <button type="button" class="btn btn-gold" id="logoutBtn">Log Out</button>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div class="dash-user">
+      <div class="dash-avatar">SL</div>
+      <div class="name">SynapseLens Admin</div>
+      <div class="email" id="adminEmail">—</div>
+    </div>
+    <div class="dash-nav-label">Menu</div>
+    <div class="dash-nav" id="dashNav">
+      <button type="button" data-panel="studios" class="active">Studios <span id="pendingCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
+      <button type="button" data-panel="bookings">Bookings</button>
+      <button type="button" data-panel="revenue">Revenue</button>
+      <button type="button" data-panel="messages">Support Messages <span id="msgCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <section class="dash-panel active" id="panel-studios">
+      <h1>Studios</h1>
+      <p class="dash-sub">Verify new studios before they appear to clients. Check their portfolio, call the owner, then approve.</p>
+      <div class="admin-filters" id="studioFilters">
+        <button type="button" data-status="pending" class="active">Pending</button>
+        <button type="button" data-status="approved">Approved</button>
+        <button type="button" data-status="suspended">Suspended</button>
+      </div>
+      <div id="studioList"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-bookings">
+      <h1>Bookings</h1>
+      <p class="dash-sub">Every quote request and booking on the platform.</p>
+      <div id="bookingTable"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-revenue">
+      <h1>Revenue</h1>
+      <p class="dash-sub">Payments recorded on the platform and SynapseLens commission.</p>
+      <div class="admin-kpis" id="revKpis"></div>
+      <div id="revTable"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-messages">
+      <h1>Support Messages</h1>
+      <p class="dash-sub">Messages from the Contact page. Reply by email, then mark as handled.</p>
+      <div id="msgList"></div>
+    </section>
+  </main>
+</div>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script>
+  const esc = SL.escapeHtml;
+  const sb = SL.sb;
+  const money = SL.money;
+  let me = null;
+  let studioFilter = 'pending';
+
+  (async function init() {
+    me = await SL.requireRole(['admin'], 'login.html?redirect=admin.html');
+    if (!me) return;
+    document.getElementById('adminEmail').textContent = me.email;
+    loadStudios();
+    loadBookings();
+    loadRevenue();
+    loadMessages();
+  })();
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => { await SL.signOut(); location.href = 'index.html'; });
+  document.querySelectorAll('#dashNav button[data-panel]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#dashNav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+  }));
+  document.querySelectorAll('#studioFilters button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#studioFilters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    studioFilter = btn.dataset.status;
+    loadStudios();
+  }));
+
+  async function loadStudios() {
+    const el = document.getElementById('studioList');
+    el.innerHTML = '<div class="dash-empty">Loading…</div>';
+    const [{ data: studios, error }, { count: pending }] = await Promise.all([
+      sb.from('partners').select('*, partner_contacts(owner_name, phone), profiles!partners_id_fkey(email), portfolio_items(image_url)')
+        .eq('status', studioFilter).order('created_at', { ascending: false }),
+      sb.from('partners').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]);
+    document.getElementById('pendingCount').textContent = pending ? pending : '';
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    if (!studios.length) { el.innerHTML = '<div class="dash-empty">No ' + studioFilter + ' studios.</div>'; return; }
+    el.innerHTML = studios.map(s => {
+      const c = s.partner_contacts || {};
+      const photos = s.portfolio_items || [];
+      return `<div class="studio-card">
+        ${s.logo_url ? `<img class="logo" src="${esc(s.logo_url)}" alt="">` : `<div class="ph">${esc(s.company_name.charAt(0))}</div>`}
+        <div>
+          <h3>${esc(s.company_name)}</h3>
+          <div class="meta">
+            ${esc(s.category)} · ${esc(s.city || '—')} · ${esc(s.experience)} yrs · from ${money(s.price_from)} · ${esc(s.advance_percent)}% advance<br>
+            Owner: <strong>${esc(c.owner_name || '—')}</strong> · 📞 ${c.phone ? '<a href="tel:+91' + esc(c.phone) + '">+91 ' + esc(c.phone) + '</a>' : '—'} ·
+            ✉️ ${s.profiles ? '<a href="mailto:' + esc(s.profiles.email) + '">' + esc(s.profiles.email) + '</a>' : '—'}<br>
+            Registered ${new Date(s.created_at).toLocaleDateString('en-IN')} · ${photos.length} portfolio photo(s) ·
+            <a href="portfolio.html?company=${encodeURIComponent(s.slug)}" target="_blank" rel="noopener" style="text-decoration:underline;">Open portfolio</a>
+            ${s.bio ? `<div style="margin-top:6px; color:var(--warm-gray);">${esc(s.bio.slice(0, 240))}</div>` : ''}
+          </div>
+          <div class="thumbs">${photos.slice(0, 8).map(p => `<img src="${esc(p.image_url)}" alt="" loading="lazy">`).join('')}</div>
+        </div>
+        <div class="studio-actions">
+          <label>Commission % <input type="number" min="0" max="30" step="0.5" value="${esc(s.commission_percent)}" data-commission="${esc(s.id)}"></label>
+          ${s.status !== 'approved' ? `<button class="dash-btn" style="background:var(--ink); color:var(--paper);" data-set="${esc(s.id)}" data-to="approved">✓ Approve &amp; list</button>` : `<button class="dash-btn" data-set="${esc(s.id)}" data-to="approved">Save commission</button>`}
+          ${s.status !== 'suspended' ? `<button class="dash-btn" style="border-color:#B3261E; color:#B3261E;" data-set="${esc(s.id)}" data-to="suspended">${s.status === 'pending' ? 'Reject' : 'Suspend'}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('[data-set]').forEach(btn => btn.addEventListener('click', async () => {
+      const to = btn.dataset.to;
+      if (to === 'suspended' && !confirm('Hide this studio from clients?')) return;
+      btn.disabled = true;
+      const commission = Number(el.querySelector(`[data-commission="${btn.dataset.set}"]`).value);
+      const { error: err } = await sb.rpc('admin_set_partner_status', { p_partner: btn.dataset.set, p_status: to, p_commission: commission });
+      if (err) { btn.disabled = false; alert(SL.errMsg(err)); return; }
+      loadStudios();
+    }));
+  }
+
+  async function loadBookings() {
+    const el = document.getElementById('bookingTable');
+    const { data, error } = await sb.from('quotes')
+      .select('id, status, event_date, city, quotation_amount, created_at, partners(company_name), quote_contacts(name, phone), payments(amount)')
+      .order('created_at', { ascending: false }).limit(300);
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    if (!data.length) { el.innerHTML = '<div class="dash-empty">No bookings yet.</div>'; return; }
+    el.innerHTML = `<div class="table-wrap"><table class="dash-table">
+      <thead><tr><th>Requested</th><th>Studio</th><th>Client</th><th>Event</th><th>Quotation</th><th>Paid</th><th>Status</th></tr></thead>
+      <tbody>${data.map(q => `<tr>
+        <td>${new Date(q.created_at).toLocaleDateString('en-IN')}</td>
+        <td>${esc(q.partners ? q.partners.company_name : '—')}</td>
+        <td>${q.quote_contacts ? esc(q.quote_contacts.name) + '<div style="font-size:11.5px; color:var(--warm-gray);">+91 ' + esc(q.quote_contacts.phone) + '</div>' : '—'}</td>
+        <td>${esc(q.event_date || '—')}<div style="font-size:11.5px; color:var(--warm-gray);">${esc(q.city)}</div></td>
+        <td>${q.quotation_amount ? money(q.quotation_amount) : '—'}</td>
+        <td>${money((q.payments || []).reduce((s, p) => s + p.amount, 0))}</td>
+        <td><span class="status-pill status-requested">${esc(q.status)}</span></td>
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+
+  async function loadRevenue() {
+    const { data, error } = await sb.from('payments').select('amount, commission, stage, is_demo, created_at, partners(company_name)').order('created_at', { ascending: false });
+    if (error) return;
+    const live = data.filter(p => !p.is_demo);
+    const sum = (rows, k) => rows.reduce((s, p) => s + p[k], 0);
+    document.getElementById('revKpis').innerHTML = [
+      ['Gross booked (all)', money(sum(data, 'amount'))],
+      ['Commission (all)', money(sum(data, 'commission'))],
+      ['Real payments', money(sum(live, 'amount'))],
+      ['Real commission', money(sum(live, 'commission'))],
+    ].map(([l, v]) => `<div class="dash-stat-card"><div class="num" style="font-size:24px;">${v}</div><div class="lbl">${l}</div></div>`).join('');
+    document.getElementById('revTable').innerHTML = !data.length ? '<div class="dash-empty">No payments yet.</div>' :
+      `<div class="table-wrap"><table class="dash-table"><thead><tr><th>Date</th><th>Studio</th><th>Stage</th><th>Amount</th><th>Commission</th><th>Type</th></tr></thead>
+      <tbody>${data.map(p => `<tr><td>${new Date(p.created_at).toLocaleDateString('en-IN')}</td><td>${esc(p.partners ? p.partners.company_name : '—')}</td>
+        <td>${esc(p.stage)}</td><td>${money(p.amount)}</td><td>${money(p.commission)}</td><td>${p.is_demo ? 'Demo' : 'Real'}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  async function loadMessages() {
+    const el = document.getElementById('msgList');
+    const { data, error } = await sb.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(200);
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    const open = data.filter(m => !m.handled).length;
+    document.getElementById('msgCount').textContent = open ? open : '';
+    if (!data.length) { el.innerHTML = '<div class="dash-empty">No messages yet.</div>'; return; }
+    el.innerHTML = data.map(m => `<div class="msg-card ${m.handled ? 'handled' : ''}">
+      <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+        <strong>${esc(m.ticket)} · ${esc(m.topic)}</strong>
+        <span style="font-size:12px; color:var(--warm-gray);">${new Date(m.created_at).toLocaleString('en-IN')}</span>
+      </div>
+      <div style="font-size:13px; color:var(--graphite); margin-bottom:8px;">${esc(m.name)} (${esc(m.role)}) · <a href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: [' + m.ticket + '] ' + m.topic)}">${esc(m.email)}</a></div>
+      <p style="font-size:14px; white-space:pre-wrap; margin-bottom:10px;">${esc(m.message)}</p>
+      <button class="dash-btn" data-handled="${esc(m.id)}" data-val="${m.handled ? 'false' : 'true'}">${m.handled ? 'Mark as open' : 'Mark as handled'}</button>
+    </div>`).join('');
+    el.querySelectorAll('[data-handled]').forEach(btn => btn.addEventListener('click', async () => {
+      await sb.from('contact_messages').update({ handled: btn.dataset.val === 'true' }).eq('id', btn.dataset.handled);
+      loadMessages();
+    }));
+  }
+</script>
+</body>
+</html>

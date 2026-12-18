@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>My Dashboard — SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <a href="index.html" class="btn btn-ghost">Back to Site</a>
+    <button type="button" class="btn btn-gold" id="logoutBtn">Log Out</button>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div class="dash-user">
+      <div class="dash-avatar" id="sidebarAvatar">—</div>
+      <div class="name" id="sidebarName">—</div>
+      <div class="email" id="sidebarEmail">—</div>
+    </div>
+    <div class="dash-nav-label">Menu</div>
+    <div class="dash-nav" id="dashNav">
+      <button type="button" data-panel="overview" class="active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button type="button" data-panel="requests">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2h6l3 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6l3-4z"/><path d="M9 11h6M9 15h6"/></svg>
+        My Requests
+      </button>
+      <button type="button" data-panel="payments">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg>
+        Payments
+      </button>
+      <button type="button" data-panel="saved">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z"/></svg>
+        Saved Companies
+      </button>
+      <button type="button" data-panel="profile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Profile
+      </button>
+      <hr>
+      <button type="button" data-panel="browse">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Browse Companies
+      </button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+
+    <!-- OVERVIEW -->
+    <section class="dash-panel active" id="panel-overview">
+      <h1 id="welcomeHeading">Welcome back</h1>
+      <p class="dash-sub">Here's what's happening with your bookings.</p>
+      <div class="dash-stats">
+        <div class="dash-stat-card">
+          <div class="stat-icon">📨</div>
+          <div class="num" id="statRequests">0</div><div class="lbl">Quote requests sent</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="stat-icon">💳</div>
+          <div class="num" id="statPaid">0</div><div class="lbl">Advance payments made</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="stat-icon">♥</div>
+          <div class="num" id="statSaved">0</div><div class="lbl">Saved companies</div>
+        </div>
+      </div>
+      <div class="dash-section-title">Recent requests</div>
+      <div id="overviewRequests"></div>
+    </section>
+
+    <!-- MY REQUESTS -->
+    <section class="dash-panel" id="panel-requests">
+      <h1>My Requests</h1>
+      <p class="dash-sub">Quote requests you've sent to photography companies.</p>
+      <div id="requestsTableWrap"></div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="dash-panel" id="panel-payments">
+      <h1>Payments</h1>
+      <p class="dash-sub">Pay advances for your bookings and view your payment history.</p>
+      <div id="paymentPending"></div>
+      <div class="dash-section-title">Payment history</div>
+      <div id="paymentHistory"></div>
+    </section>
+
+    <!-- SAVED COMPANIES -->
+    <section class="dash-panel" id="panel-saved">
+      <h1>Saved Companies</h1>
+      <p class="dash-sub">Companies you've bookmarked with the ♥ button.</p>
+      <div id="savedGrid"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="dash-panel" id="panel-profile">
+      <h1>Profile</h1>
+      <p class="dash-sub">Your account details.</p>
+      <div class="profile-grid" style="margin-bottom:28px;">
+        <div class="profile-field"><div class="label">Full Name</div><div class="value" id="profName">—</div></div>
+        <div class="profile-field"><div class="label">Email</div><div class="value" id="profEmail">—</div></div>
+        <div class="profile-field"><div class="label">Phone</div><div class="value" id="profPhone">—</div></div>
+        <div class="profile-field"><div class="label">Member Since</div><div class="value" id="profSince">—</div></div>
+      </div>
+      <div class="info-card" style="max-width:560px; padding:24px;">
+        <h3 style="font-size:17px; margin-bottom:14px;">Update Contact Details</h3>
+        <form id="clientProfileForm" class="form-stack">
+          <label>
+            Full Name
+            <input type="text" id="editClientName" required>
+          </label>
+          <label>
+            Phone (+91)
+            <input type="tel" id="editClientPhone" required pattern="[0-9]{10}" maxlength="10">
+          </label>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <button type="submit" class="dash-btn" style="background:var(--ink); color:var(--paper);">Save Changes</button>
+            <button type="button" class="dash-btn" id="profileLogoutBtn" style="border-color:#B3261E; color:#B3261E;">Log Out</button>
+          </div>
+        </form>
+        <p id="clientProfileMsg" hidden style="margin-top:12px; font-size:13.5px; color:#1E6B44;"></p>
+      </div>
+    </section>
+
+    <!-- BROWSE COMPANIES -->
+    <section class="dash-panel" id="panel-browse">
+      <h1>Browse Companies</h1>
+      <p class="dash-sub">Find a photography company and request a quote — right from your dashboard.</p>
+      <div style="max-width:420px; margin-bottom:28px;">
+        <input type="text" id="companySearchInput" placeholder="Search by name or city…"
+          style="width:100%; padding:13px 18px; border-radius:100px; border:1px solid var(--line); font-family:inherit; font-size:14.5px; background:#fff;">
+      </div>
+      <div id="companySearchResults" class="saved-grid"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Payment modal -->
+<div class="modal-overlay" id="payOverlay">
+  <div class="modal" id="payModal" style="max-width:460px;">
+    <button type="button" class="modal-close" id="payClose">&times;</button>
+    <h3>Pay advance</h3>
+    <p class="modal-sub" id="payModalSub">Demo payment — no money is charged.</p>
+    <div class="pay-card" style="border:none; padding:0; box-shadow:none;">
+      <span class="demo-tag">DEMO MODE — no money is charged yet</span>
+
+      <div class="pay-tabs">
+        <button type="button" class="pay-tab active" data-pay-tab="card">💳 Card</button>
+        <button type="button" class="pay-tab" data-pay-tab="netbanking">🏦 Net Banking</button>
+        <button type="button" class="pay-tab" data-pay-tab="upi">📱 UPI / QR</button>
+      </div>
+
+      <form id="payForm">
+        <div class="pay-tab-panel active" id="payPanel-card">
+          <label>Cardholder Name<input type="text" id="payName" placeholder="Name on card"></label>
+          <label>Card Number<input type="text" id="payCardNumber" maxlength="19" placeholder="4111 1111 1111 1111"></label>
+          <div class="pay-row">
+            <label>Expiry<input type="text" id="payExpiry" placeholder="MM/YY" maxlength="5"></label>
+            <label>CVV<input type="text" id="payCvv" placeholder="123" maxlength="3"></label>
+          </div>
+        </div>
+
+        <div class="pay-tab-panel" id="payPanel-netbanking">
+          <label>Select Your Bank
+            <select id="payBank" style="width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit; background:var(--paper); margin-top:6px;">
+              <option value="">Choose a bank…</option>
+              <option>State Bank of India</option>
+              <option>HDFC Bank</option>
+              <option>ICICI Bank</option>
+              <option>Axis Bank</option>
+              <option>Kotak Mahindra Bank</option>
+              <option>Punjab National Bank</option>
+              <option>Bank of Baroda</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <p style="font-size:12.5px; color:var(--warm-gray); margin-top:10px;">You'll be redirected to your bank's secure login to complete payment.</p>
+        </div>
+
+        <div class="pay-tab-panel" id="payPanel-upi">
+          <div style="text-align:center; padding:16px 0 10px;">
+            <div class="qr-placeholder" aria-hidden="true">
+              <div class="qr-pattern"></div>
+            </div>
+            <p style="font-size:12.5px; color:var(--warm-gray); margin-top:10px;">Scan with any UPI app (GPay, PhonePe, Paytm)</p>
+          </div>
+          <div style="text-align:center; font-size:12px; color:var(--warm-gray); margin:12px 0;">— or enter UPI ID —</div>
+          <label>UPI ID<input type="text" id="payUpiId" placeholder="yourname@upi"></label>
+        </div>
+
+        <button type="submit" class="btn-cta-primary full">Pay ₹<span id="payAmount">0</span> Now</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Quote request modal -->
+<div class="modal-overlay" id="quoteOverlay">
+  <div class="modal" id="quoteModal">
+    <button type="button" class="modal-close" id="quoteClose">&times;</button>
+    <h3>Request a quote</h3>
+    <p class="modal-sub">Sending your brief to <strong id="quoteCompanyName">this company</strong>.</p>
+    <form id="quoteRequestForm">
+      <div class="field-group-label" style="margin-bottom:8px;">Event(s)</div>
+      <div id="dashEventsList">
+        <div class="event-row">
+          <input type="text" class="dash-event-name" placeholder="Event name (e.g. Wedding Ceremony)" required style="flex:1.4; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;">
+          <input type="date" class="dash-event-date" required style="flex:1; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;">
+        </div>
+      </div>
+      <button type="button" class="add-event-btn" id="dashAddEventBtn">+ Add another event</button>
+
+      <div class="field-group-label">Event Location</div>
+      <label style="display:block; margin-bottom:10px;">
+        <input type="text" id="dashAddress" required placeholder="Venue / house no. / street" style="width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;">
+      </label>
+      <div class="event-row" style="margin-bottom:16px;">
+        <input type="text" id="dashCity" required placeholder="City" style="flex:1; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;">
+        <input type="text" id="dashState" required placeholder="State" style="flex:1; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;">
+      </div>
+
+      <label class="toggle-row" style="margin:16px 0 4px;">
+        <span>Drone coverage needed?</span>
+        <span class="yn-toggle">
+          <input type="radio" name="dashDroneCoverage" value="No" checked> No
+          <input type="radio" name="dashDroneCoverage" value="Yes"> Yes
+        </span>
+      </label>
+
+      <label style="display:block; margin:14px 0;">
+        <span style="font-size:13px; color:var(--graphite); font-weight:500;">Message</span>
+        <textarea id="quoteMessage" rows="3" placeholder="Anything else they should know" style="width:100%; margin-top:6px; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit; resize:vertical;"></textarea>
+      </label>
+      <button type="submit" class="btn-cta-primary full">Send Request</button>
+    </form>
+  </div>
+</div>
+
+<!-- Delivery pipeline modal (Client side) -->
+<div class="modal-overlay" id="deliveryOverlay">
+  <div class="modal" id="deliveryModal" style="max-width:520px;">
+    <button type="button" class="modal-close" id="deliveryClose">&times;</button>
+    <h3>Your Delivery</h3>
+    <p class="modal-sub" id="deliveryCompanyName">Booking with this company.</p>
+    <div id="deliveryStageIndicator" style="font-family:'JetBrains Mono'; font-size:11.5px; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:18px;"></div>
+    <div id="deliveryContent"></div>
+  </div>
+</div>
+
+<!-- Review modal -->
+<div class="modal-overlay" id="reviewOverlay">
+  <div class="modal" id="reviewModal" style="max-width:440px;">
+    <button type="button" class="modal-close" id="reviewClose">&times;</button>
+    <h3>Rate your experience</h3>
+    <p class="modal-sub">Share feedback on your shoot with <strong id="reviewCompanyName">this studio</strong>.</p>
+    <form id="reviewForm">
+      <div class="star-rating" id="starPicker" style="margin-bottom:6px;">
+        <button type="button" class="star-btn active" data-star="1">★</button>
+        <button type="button" class="star-btn active" data-star="2">★</button>
+        <button type="button" class="star-btn active" data-star="3">★</button>
+        <button type="button" class="star-btn active" data-star="4">★</button>
+        <button type="button" class="star-btn active" data-star="5">★</button>
+      </div>
+      <label>
+        Your Review
+        <textarea id="reviewComment" rows="3" required placeholder="How were the communication, shoot quality, and delivery?"></textarea>
+      </label>
+      <button type="submit" class="btn-cta-primary full">Submit Review</button>
+    </form>
+  </div>
+</div>
+
+<!-- Delivery image lightbox -->
+<div class="lightbox-overlay" id="dashLightboxOverlay">
+  <button type="button" class="lightbox-close" id="dashLightboxClose" aria-label="Close">&times;</button>
+  <img id="dashLightboxImg" src="" alt="Preview">
+</div>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script>
+  const esc = SL.escapeHtml;
+  const sb = SL.sb;
+  const money = SL.money;
+  let profile = null;
+  let quotes = [];
+  let partnerContacts = {};
+  let fileUrlCache = {};
+
+  // ── Auth guard ──
+  (async function init() {
+    profile = await SL.requireRole(['client'], 'login.html?redirect=dashboard.html');
+    if (!profile) return;
+    syncClientProfileDisplay();
+    await refreshAll();
+    renderCompanyResults('');
+  })();
+
+  function firstName() { return (profile.full_name || 'there').split(' ')[0]; }
+
+  function syncClientProfileDisplay() {
+    const name = profile.full_name || profile.email;
+    document.getElementById('sidebarName').textContent = name;
+    document.getElementById('sidebarEmail').textContent = profile.email;
+    document.getElementById('sidebarAvatar').textContent = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const isNew = Date.now() - new Date(profile.created_at).getTime() < 10 * 60 * 1000;
+    document.getElementById('welcomeHeading').textContent = (isNew ? 'Welcome, ' : 'Welcome back, ') + firstName();
+    document.getElementById('profName').textContent = profile.full_name || '—';
+    document.getElementById('profEmail').textContent = profile.email || '—';
+    document.getElementById('profPhone').textContent = profile.phone ? '+91 ' + profile.phone : '—';
+    document.getElementById('profSince').textContent = new Date(profile.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('editClientName').value = profile.full_name || '';
+    document.getElementById('editClientPhone').value = profile.phone || '';
+  }
+
+  document.getElementById('clientProfileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('clientProfileMsg');
+    const changes = {
+      full_name: document.getElementById('editClientName').value.trim(),
+      phone: document.getElementById('editClientPhone').value.trim(),
+    };
+    const { error } = await sb.from('profiles').update(changes).eq('id', profile.id);
+    msg.hidden = false;
+    if (error) { msg.style.color = '#B3261E'; msg.textContent = SL.errMsg(error); return; }
+    await sb.auth.updateUser({ data: { full_name: changes.full_name, phone: changes.phone } }).catch(() => {});
+    Object.assign(profile, changes);
+    syncClientProfileDisplay();
+    msg.style.color = '#1E6B44';
+    msg.textContent = 'Profile updated.';
+  });
+
+  async function performLogout() {
+    await SL.showTransition('See you soon!', firstName() + ', your dashboard will be here when you\'re back.', 1000);
+    await SL.signOut();
+    window.location.href = 'index.html';
+  }
+  document.getElementById('logoutBtn').addEventListener('click', performLogout);
+  document.getElementById('profileLogoutBtn').addEventListener('click', performLogout);
+
+  // ── Sidebar tab switching ──
+  document.querySelectorAll('#dashNav button[data-panel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dashNav button[data-panel]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  // ── Data ──
+  async function loadQuotes() {
+    const { data, error } = await sb.from('quotes')
+      .select('*, partners(id, company_name, slug, city, price_from), payments(amount, stage, created_at), quote_files(id, stage, name, path, preview_path)')
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    quotes = (data || []).map(q => ({ ...q, company: q.partners ? q.partners.company_name : 'Studio' }));
+    const paidPartnerIds = [...new Set(quotes.filter(q => isAtLeast(q.status, 'Paid')).map(q => q.partner_id))];
+    partnerContacts = {};
+    if (paidPartnerIds.length) {
+      const { data: contacts } = await sb.from('partner_contacts').select('partner_id, owner_name, phone').in('partner_id', paidPartnerIds);
+      (contacts || []).forEach(c => { partnerContacts[c.partner_id] = c; });
+    }
+  }
+  function getQuote(id) { return quotes.find(q => q.id === id); }
+  function paidTotal(q) { return (q.payments || []).reduce((s, p) => s + Number(p.amount || 0), 0); }
+
+  // ── Render requests table ──
+  const CLIENT_STAGE_LABELS = {
+    Requested: 'Requested', Quoted: 'Quoted', Declined: 'Declined', Paid: 'Advance Paid',
+    ShootDone: 'Shoot Completed', RawUploaded: 'Previews Ready', SelectionSubmitted: 'Selection Sent',
+    SampleAlbumReady: 'Sample Album Ready', FinalAlbumReady: 'Final Album Ready', Approved: 'Approved', Completed: 'Completed',
+  };
+  const STATUS_ORDER = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','Completed'];
+  function isAtLeast(status, target) { return STATUS_ORDER.indexOf(status || 'Requested') >= STATUS_ORDER.indexOf(target); }
+
+  function statusBadge(status) {
+    const label = CLIENT_STAGE_LABELS[status] || status || 'Requested';
+    let cls = 'status-requested';
+    if (status === 'Quoted') cls = 'status-quoted';
+    else if (status === 'Paid' || status === 'Completed' || status === 'Approved') cls = 'status-paid';
+    else if (status === 'ShootDone' || status === 'RawUploaded' || status === 'SelectionSubmitted') cls = 'status-progress';
+    else if (status === 'SampleAlbumReady' || status === 'FinalAlbumReady') cls = 'status-ready';
+    else if (status === 'Declined') cls = 'status-declined';
+    return `<span class="status-pill ${cls}">${esc(label)}</span>`;
+  }
+
+  function quoteActionButton(r) {
+    if (r.status === 'Quoted') {
+      return `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="dash-btn" data-pay-id="${esc(r.id)}">Pay ${money(r.advance_amount)} Advance</button>
+        <button class="dash-btn" data-decline-id="${esc(r.id)}" style="border-color:var(--line); color:var(--warm-gray);">Decline</button>
+      </div>`;
+    }
+    if (r.status === 'Declined') return '<span style="color:#9C241D; font-size:13px;">Declined</span>';
+    if (isAtLeast(r.status, 'Paid') && r.status !== 'Completed') {
+      return `<button class="dash-btn" data-delivery-for="${esc(r.id)}">View Delivery</button>`;
+    }
+    if (r.status === 'Completed') {
+      const reviewBtn = r.reviewed
+        ? '<span style="color:var(--gold); font-size:12.5px; margin-left:8px;">★ Reviewed</span>'
+        : `<button class="dash-btn" data-review-for="${esc(r.id)}" style="margin-left:6px;">Leave Review</button>`;
+      return `<button class="dash-btn" data-delivery-for="${esc(r.id)}">Files</button>${reviewBtn}`;
+    }
+    return '<button class="dash-btn" disabled>Awaiting quotation</button>';
+  }
+
+  function quotationCell(r) {
+    if (!r.quotation_amount) return '<span style="color:var(--warm-gray); font-size:13px;">Not sent yet</span>';
+    const fileLink = r.quotation_file ? ` · <a href="#" data-quotation-file="${esc(r.id)}" style="text-decoration:underline;">View file</a>` : '';
+    const advanceLine = `<div style="font-size:11.5px; color:var(--warm-gray);">Advance (${esc(r.advance_percent)}%): ${money(r.advance_amount)}</div>`;
+    const notesLine = r.quotation_notes ? `<div style="font-size:12px; color:var(--graphite); margin-top:3px;">${esc(r.quotation_notes)}</div>` : '';
+    return `${money(r.quotation_amount)}${fileLink}${advanceLine}${notesLine}`;
+  }
+
+  function eventsCell(r) {
+    const locLine = r.address
+      ? `<div style="font-size:11.5px; color:var(--graphite); margin-top:4px;">📍 ${esc(r.address)}, ${esc(r.city)}, ${esc(r.state)}</div>` : '';
+    return (r.events || []).map(ev => `<div>${esc(ev.name || 'Event')} — ${esc(ev.date || '—')}</div>`).join('') + locLine +
+      (r.drone ? '<div style="color:var(--gold); font-size:11.5px; margin-top:2px;">🚁 Drone requested</div>' : '');
+  }
+
+  function companyCell(r) {
+    const link = r.partners ? `<a href="portfolio.html?company=${encodeURIComponent(r.partners.slug)}" style="text-decoration:underline;">${esc(r.company)}</a>` : esc(r.company);
+    const c = partnerContacts[r.partner_id];
+    const contact = isAtLeast(r.status, 'Paid') && c && c.phone
+      ? `<div style="font-size:11px; color:var(--warm-gray); margin-top:2px;">📞 +91 ${esc(c.phone)}${c.owner_name ? ' · ' + esc(c.owner_name) : ''}</div>` : '';
+    return link + contact;
+  }
+
+  function renderRequestsTable(rows, targetId, detailed) {
+    const el = document.getElementById(targetId);
+    if (!rows.length) {
+      el.innerHTML = '<div class="dash-empty">No requests yet. Browse companies and hit "Request Quote" to get started.</div>';
+      return;
+    }
+    el.innerHTML = `
+      <div class="table-wrap"><table class="dash-table">
+        <thead><tr><th>Company</th><th>Event(s)</th>${detailed ? '<th>Your Message</th>' : ''}<th>Quotation</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>${companyCell(r)}</td>
+              <td>${eventsCell(r)}</td>
+              ${detailed ? `<td style="max-width:220px; color:var(--graphite);">${esc(r.message || '—')}</td>` : ''}
+              <td>${quotationCell(r)}</td>
+              <td>${statusBadge(r.status)}</td>
+              <td>${quoteActionButton(r)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>`;
+    bindRowActions(el);
+  }
+
+  function bindRowActions(el) {
+    el.querySelectorAll('[data-pay-id]').forEach(btn => btn.addEventListener('click', () => openPayModal(btn.dataset.payId)));
+    el.querySelectorAll('[data-decline-id]').forEach(btn => btn.addEventListener('click', () => declineQuote(btn.dataset.declineId)));
+    el.querySelectorAll('[data-delivery-for]').forEach(btn => btn.addEventListener('click', () => openDeliveryModal(btn.dataset.deliveryFor)));
+    el.querySelectorAll('[data-review-for]').forEach(btn => btn.addEventListener('click', () => openReviewModal(btn.dataset.reviewFor)));
+    el.querySelectorAll('[data-quotation-file]').forEach(a => a.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const q = getQuote(a.dataset.quotationFile);
+      const { data, error } = await sb.storage.from('deliveries').createSignedUrl(q.quotation_file, 600);
+      if (error) { alert(SL.errMsg(error)); return; }
+      window.open(data.signedUrl, '_blank', 'noopener');
+    }));
+  }
+
+  async function declineQuote(id) {
+    if (!confirm('Decline this quotation? The studio will be notified.')) return;
+    const { error } = await sb.rpc('decline_quotation', { p_quote: id });
+    if (error) { alert(SL.errMsg(error)); return; }
+    refreshAll();
+  }
+
+  async function refreshAll() {
+    try {
+      await loadQuotes();
+    } catch (err) {
+      document.getElementById('overviewRequests').innerHTML = '<div class="dash-empty">Could not load your bookings: ' + esc(SL.errMsg(err)) + '</div>';
+      return;
+    }
+    const [{ data: saved }, { data: history }] = await Promise.all([
+      sb.from('saved_partners').select('partner_id, partners(company_name, slug, city, price_from)').order('created_at', { ascending: false }),
+      sb.from('payments').select('amount, stage, created_at, is_demo, partners(company_name)').order('created_at', { ascending: false }),
+    ]);
+
+    document.getElementById('statRequests').textContent = quotes.length;
+    document.getElementById('statPaid').textContent = quotes.filter(q => isAtLeast(q.status, 'Paid')).length;
+    document.getElementById('statSaved').textContent = (saved || []).length;
+
+    renderRequestsTable(quotes.slice(-3).reverse(), 'overviewRequests', false);
+    renderRequestsTable(quotes.slice().reverse(), 'requestsTableWrap', true);
+
+    const pending = quotes.filter(q => q.status === 'Quoted');
+    const pendingEl = document.getElementById('paymentPending');
+    if (!pending.length) {
+      pendingEl.innerHTML = '<div class="dash-empty">No pending advances. Once a company sends you a quotation, you can pay the advance here.</div>';
+    } else {
+      pendingEl.innerHTML = pending.map(q => `<div class="pay-card">
+          <div style="font-weight:600; margin-bottom:4px;">${esc(q.company)}</div>
+          <div style="color:var(--warm-gray); font-size:13px; margin-bottom:4px;">Event date: ${esc(q.event_date || '—')}</div>
+          <div style="color:var(--warm-gray); font-size:12px; margin-bottom:16px;">Total quotation: ${money(q.quotation_amount)} · Advance required: ${esc(q.advance_percent)}%</div>
+          <button class="dash-btn" data-pay-id="${esc(q.id)}">Pay ${money(q.advance_amount)} Advance</button>
+        </div>`).join('');
+      bindRowActions(pendingEl);
+    }
+
+    const historyEl = document.getElementById('paymentHistory');
+    if (!(history || []).length) {
+      historyEl.innerHTML = '<div class="dash-empty">No payments made yet.</div>';
+    } else {
+      historyEl.innerHTML = `<div class="table-wrap"><table class="dash-table">
+          <thead><tr><th>Company</th><th>Stage</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody>${history.map(h => `<tr><td>${esc(h.partners ? h.partners.company_name : 'Studio')}</td><td>${h.stage === 'final' ? 'Final balance' : 'Advance'}${h.is_demo ? ' <span style="font-size:11px; color:var(--warm-gray);">(demo)</span>' : ''}</td><td>${money(h.amount)}</td><td>${new Date(h.created_at).toLocaleDateString('en-IN')}</td></tr>`).join('')}</tbody>
+        </table></div>`;
+    }
+
+    const savedEl = document.getElementById('savedGrid');
+    const savedRows = (saved || []).filter(s => s.partners);
+    if (!savedRows.length) {
+      savedEl.innerHTML = '<div class="dash-empty">No saved companies yet. Tap the ♥ on any company card to save it here.</div>';
+    } else {
+      savedEl.innerHTML = `<div class="saved-grid">${savedRows.map(({ partners: info }) => `<div class="saved-card">
+          <div class="name">${esc(info.company_name)}</div>
+          <div class="meta">${esc(info.city || '')}${info.price_from ? ' · from ' + money(info.price_from) : ''}</div>
+          <a href="portfolio.html?company=${encodeURIComponent(info.slug)}" class="btn-portfolio" style="display:block; text-align:center;">View Portfolio</a>
+        </div>`).join('')}</div>`;
+    }
+  }
+
+  // ── Payment modal (demo until Razorpay is connected) ──
+  const payOverlay = document.getElementById('payOverlay');
+  const payForm = document.getElementById('payForm');
+  let payingId = null;
+  let payingType = 'advance';
+
+  function openPayModal(id, type) {
+    const quote = getQuote(id);
+    if (!quote) return;
+    payingId = id;
+    payingType = type || 'advance';
+    const amount = payingType === 'final'
+      ? Math.max(0, Number(quote.quotation_amount) - paidTotal(quote))
+      : Number(quote.advance_amount);
+    document.getElementById('payModalSub').textContent = (payingType === 'final'
+      ? 'Paying the remaining balance for ' + quote.company
+      : 'Paying the ' + quote.advance_percent + '% advance for ' + quote.company + ' (total ' + money(quote.quotation_amount) + ')') +
+      '. Demo payment — no money is charged.';
+    document.getElementById('payAmount').textContent = amount.toLocaleString('en-IN');
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pay-tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector('.pay-tab[data-pay-tab="card"]').classList.add('active');
+    document.getElementById('payPanel-card').classList.add('active');
+    payOverlay.classList.add('open');
+  }
+  function closePayModal() { payOverlay.classList.remove('open'); payForm.reset(); payingId = null; }
+  document.getElementById('payClose').addEventListener('click', closePayModal);
+  payOverlay.addEventListener('click', (e) => { if (e.target === payOverlay) closePayModal(); });
+
+  document.querySelectorAll('.pay-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.pay-tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('payPanel-' + tab.dataset.payTab).classList.add('active');
+    });
+  });
+
+  payForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const activeTab = document.querySelector('.pay-tab.active').dataset.payTab;
+    if (activeTab === 'card' && !document.getElementById('payCardNumber').value.trim()) { alert('Please enter a card number (any test digits work in this demo).'); return; }
+    if (activeTab === 'netbanking' && !document.getElementById('payBank').value) { alert('Please select your bank.'); return; }
+    if (activeTab === 'upi' && !document.getElementById('payUpiId').value.trim()) { alert('Please enter a UPI ID.'); return; }
+    const btn = payForm.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const { error } = await sb.rpc('record_payment', { p_quote: payingId, p_stage: payingType, p_method: activeTab });
+    btn.disabled = false;
+    if (error) { alert(SL.errMsg(error)); return; }
+    closePayModal();
+    closeDeliveryModal();
+    await refreshAll();
+  });
+
+  // ── Delivery pipeline (client side) ──
+  const deliveryOverlay = document.getElementById('deliveryOverlay');
+  const deliveryContent = document.getElementById('deliveryContent');
+  const deliveryStageIndicator = document.getElementById('deliveryStageIndicator');
+  let deliveryTargetId = null;
+
+  async function signedUrls(paths) {
+    const need = paths.filter(p => !fileUrlCache[p]);
+    if (need.length) {
+      const { data } = await sb.storage.from('deliveries').createSignedUrls(need, 3600);
+      (data || []).forEach(d => { if (d.signedUrl) fileUrlCache[d.path] = d.signedUrl; });
+    }
+    return paths.map(p => fileUrlCache[p] || '');
+  }
+
+  async function thumbGrid(q, stage, downloadable) {
+    const files = (q.quote_files || []).filter(f => f.stage === stage);
+    if (!files.length) return '<div class="dash-empty">Not uploaded yet.</div>';
+    const urls = await signedUrls(files.map(f => f.preview_path));
+    return `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0;">
+      ${files.map((f, i) => `<div style="position:relative;">
+          <img src="${esc(urls[i])}" data-zoom-src="${esc(urls[i])}" alt="${esc(f.name)}" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:zoom-in;">
+          ${downloadable && stage !== 'preview' ? `<button type="button" data-download="${esc(f.id)}" title="Download full resolution" style="position:absolute; bottom:6px; right:6px; background:rgba(11,11,12,0.75); color:#fff; font-size:11px; padding:2px 7px; border-radius:6px; border:none; cursor:pointer;">↓</button>` : ''}
+        </div>`).join('')}
+    </div>
+    ${downloadable && stage !== 'preview' && files.length > 1 ? `<button type="button" class="dash-btn" data-download-all="${stage}" style="margin-bottom:8px;">Download all (${files.length})</button>` : ''}`;
+  }
+
+  async function downloadFile(f) {
+    const { data, error } = await sb.storage.from('deliveries').createSignedUrl(f.path, 600, { download: f.name });
+    if (error) { alert(SL.errMsg(error)); return; }
+    const a = document.createElement('a');
+    a.href = data.signedUrl; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  const dashLightboxOverlay = document.getElementById('dashLightboxOverlay');
+  const dashLightboxImg = document.getElementById('dashLightboxImg');
+  document.getElementById('dashLightboxClose').addEventListener('click', () => dashLightboxOverlay.classList.remove('open'));
+  dashLightboxOverlay.addEventListener('click', (e) => { if (e.target === dashLightboxOverlay) dashLightboxOverlay.classList.remove('open'); });
+
+  function openDeliveryModal(quoteId) {
+    deliveryTargetId = quoteId;
+    deliveryContent.innerHTML = '<p style="font-size:14px; color:var(--warm-gray);">Loading…</p>';
+    deliveryOverlay.classList.add('open');
+    renderDeliveryModal();
+  }
+  function closeDeliveryModal() { deliveryOverlay.classList.remove('open'); deliveryTargetId = null; }
+  document.getElementById('deliveryClose').addEventListener('click', closeDeliveryModal);
+  deliveryOverlay.addEventListener('click', (e) => { if (e.target === deliveryOverlay) closeDeliveryModal(); });
+
+  async function renderDeliveryModal() {
+    const quote = getQuote(deliveryTargetId);
+    if (!quote) return;
+    document.getElementById('deliveryCompanyName').textContent = 'Booking with ' + quote.company;
+    deliveryStageIndicator.textContent = 'Current stage: ' + (CLIENT_STAGE_LABELS[quote.status] || quote.status);
+    const canDownload = Number(quote.quotation_amount) > 0 && paidTotal(quote) * 2 >= Number(quote.quotation_amount);
+    const finalAmount = Math.max(0, Number(quote.quotation_amount) - paidTotal(quote));
+    const lockNote = canDownload ? '' : `<p style="font-size:12.5px; color:var(--warm-gray); margin-bottom:10px;">🔒 Full-resolution downloads unlock once you've paid at least 50% of the total quotation.</p>`;
+    const p = (t) => `<p style="font-size:14px; color:var(--graphite); margin-bottom:10px;">${t}</p>`;
+    const company = esc(quote.company);
+
+    let html = '';
+    switch (quote.status) {
+      case 'Paid': html = p(`Your advance is confirmed. ${company} will upload previews here after the shoot.`); break;
+      case 'ShootDone': html = p(`Shoot completed! Waiting for ${company} to upload preview images.`); break;
+      case 'RawUploaded':
+        html = p('Preview gallery — pick your favourites below (click a photo to enlarge).') + await thumbGrid(quote, 'preview', false) + `
+          <label style="display:block; margin:14px 0;">
+            <span style="font-size:13px; color:var(--graphite); font-weight:500;">Your selection (which photos did you like?)</span>
+            <textarea id="selectionNotesInput" rows="3" placeholder="e.g. Photos 1, 3, 4 and 6 — loved the golden hour shots" style="width:100%; margin-top:6px; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit; resize:vertical;"></textarea>
+          </label>
+          <button type="button" class="dash-btn" id="submitSelectionBtn">Submit Selection</button>`;
+        break;
+      case 'SelectionSubmitted': html = p(`Selection sent. Waiting for ${company} to prepare your sample album.`); break;
+      case 'SampleAlbumReady':
+        html = p('Sample album ready:') + lockNote + await thumbGrid(quote, 'sample', canDownload) +
+          p(`Need changes? Contact <strong>${company}</strong> directly — only finished albums are uploaded here.`);
+        break;
+      case 'FinalAlbumReady':
+        html = p('Final album ready for your review:') + lockNote + await thumbGrid(quote, 'final', canDownload) +
+          '<button type="button" class="dash-btn" id="approveAlbumBtn" style="margin-top:14px;">Approve Final Album</button>';
+        break;
+      case 'Approved':
+        html = p('You approved the final album! Pay the remaining balance to complete your booking.') + lockNote +
+          await thumbGrid(quote, 'final', canDownload) +
+          `<button type="button" class="dash-btn" id="payFinalBtn" style="margin-top:14px;">Pay ${money(finalAmount)} Final Amount</button>`;
+        break;
+      case 'Completed':
+        html = `<p style="font-size:14px; color:#1E6B44; margin-bottom:10px;">✓ Booking complete — your full-resolution photos are ready.</p>` + await thumbGrid(quote, 'final', true);
+        break;
+    }
+    if (deliveryTargetId !== quote.id) return;
+    deliveryContent.innerHTML = html;
+
+    deliveryContent.querySelectorAll('[data-zoom-src]').forEach(img => img.addEventListener('click', () => {
+      dashLightboxImg.src = img.dataset.zoomSrc;
+      dashLightboxOverlay.classList.add('open');
+    }));
+    deliveryContent.querySelectorAll('[data-download]').forEach(btn => btn.addEventListener('click', () => {
+      downloadFile(quote.quote_files.find(f => f.id === btn.dataset.download));
+    }));
+    deliveryContent.querySelectorAll('[data-download-all]').forEach(btn => btn.addEventListener('click', async () => {
+      const files = quote.quote_files.filter(f => f.stage === btn.dataset.downloadAll);
+      btn.disabled = true;
+      for (let i = 0; i < files.length; i++) {
+        btn.textContent = 'Downloading ' + (i + 1) + '/' + files.length + '…';
+        await downloadFile(files[i]);
+        await new Promise(r => setTimeout(r, 700));
+      }
+      btn.disabled = false; btn.textContent = 'Download all (' + files.length + ')';
+    }));
+
+    const act = async (btn, fn) => {
+      btn.disabled = true;
+      const { error } = await fn();
+      if (error) { btn.disabled = false; alert(SL.errMsg(error)); return; }
+      await refreshAll();
+      renderDeliveryModal();
+    };
+    const submitSelectionBtn = document.getElementById('submitSelectionBtn');
+    if (submitSelectionBtn) submitSelectionBtn.addEventListener('click', () => act(submitSelectionBtn,
+      () => sb.rpc('submit_selection', { p_quote: quote.id, p_notes: document.getElementById('selectionNotesInput').value })));
+    const approveAlbumBtn = document.getElementById('approveAlbumBtn');
+    if (approveAlbumBtn) approveAlbumBtn.addEventListener('click', () => act(approveAlbumBtn,
+      () => sb.rpc('approve_album', { p_quote: quote.id })));
+    const payFinalBtn = document.getElementById('payFinalBtn');
+    if (payFinalBtn) payFinalBtn.addEventListener('click', () => { const id = quote.id; closeDeliveryModal(); openPayModal(id, 'final'); });
+  }
+
+  // ── Review modal ──
+  const reviewOverlay = document.getElementById('reviewOverlay');
+  const reviewForm = document.getElementById('reviewForm');
+  let reviewTargetQuoteId = null;
+  let selectedRating = 5;
+
+  function renderStarPicker() {
+    document.querySelectorAll('#starPicker .star-btn').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.star) <= selectedRating));
+  }
+  document.querySelectorAll('#starPicker .star-btn').forEach(btn => btn.addEventListener('click', () => {
+    selectedRating = Number(btn.dataset.star);
+    renderStarPicker();
+  }));
+  function openReviewModal(quoteId) {
+    const q = getQuote(quoteId);
+    if (!q) return;
+    reviewTargetQuoteId = quoteId;
+    selectedRating = 5;
+    renderStarPicker();
+    document.getElementById('reviewCompanyName').textContent = q.company;
+    reviewOverlay.classList.add('open');
+  }
+  function closeReviewModal() { reviewOverlay.classList.remove('open'); reviewForm.reset(); reviewTargetQuoteId = null; }
+  document.getElementById('reviewClose').addEventListener('click', closeReviewModal);
+  reviewOverlay.addEventListener('click', (e) => { if (e.target === reviewOverlay) closeReviewModal(); });
+
+  reviewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc('submit_review', {
+      p_quote: reviewTargetQuoteId, p_rating: selectedRating, p_comment: document.getElementById('reviewComment').value.trim(),
+    });
+    if (error) { alert(SL.errMsg(error)); return; }
+    closeReviewModal();
+    refreshAll();
+  });
+
+  // ── Browse Companies (search) ──
+  let allPartners = null;
+  async function renderCompanyResults(filterText) {
+    const el = document.getElementById('companySearchResults');
+    if (!allPartners) {
+      const { data } = await sb.from('partners').select('id, company_name, slug, city, category, price_from').eq('status', 'approved').order('company_name');
+      allPartners = data || [];
+    }
+    const term = (filterText || '').toLowerCase().trim();
+    const matches = allPartners.filter(p => !term || [p.company_name, p.city, p.category].some(v => (v || '').toLowerCase().includes(term)));
+    if (!allPartners.length) { el.innerHTML = '<div class="dash-empty">Verified studios are being onboarded — check back soon.</div>'; return; }
+    if (!matches.length) { el.innerHTML = '<div class="dash-empty">No companies match your search.</div>'; return; }
+    el.innerHTML = matches.map(p => `<div class="saved-card">
+        <div class="name">${esc(p.company_name)}</div>
+        <div class="meta">${esc(p.city || '')} · ${p.price_from ? 'from ' + money(p.price_from) : 'Contact for pricing'}<br>${esc(p.category || '')}</div>
+        <div style="display:flex; gap:8px;">
+          <a href="portfolio.html?company=${encodeURIComponent(p.slug)}" class="btn-portfolio" style="flex:1; display:block; text-align:center;">View Portfolio</a>
+          <button type="button" class="dash-btn" data-quote-for="${esc(p.id)}" style="flex:1;">Request Quote</button>
+        </div>
+      </div>`).join('');
+    el.querySelectorAll('[data-quote-for]').forEach(btn => btn.addEventListener('click', () => {
+      const p = allPartners.find(x => x.id === btn.dataset.quoteFor);
+      openQuoteModal(p.id, p.company_name);
+    }));
+  }
+  document.getElementById('companySearchInput').addEventListener('input', (e) => renderCompanyResults(e.target.value));
+
+  // ── Request Quote modal (from dashboard) ──
+  const quoteOverlay = document.getElementById('quoteOverlay');
+  const quoteRequestForm = document.getElementById('quoteRequestForm');
+  const dashEventsList = document.getElementById('dashEventsList');
+  let quoteTargetPartner = null;
+  const today = new Date().toISOString().slice(0, 10);
+  const inputStyle = 'padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;';
+
+  function dashEventRowHtml(removable) {
+    return `<div class="event-row">
+      <input type="text" class="dash-event-name" placeholder="Event name (e.g. Wedding Ceremony)" required style="flex:1.4; ${inputStyle}">
+      <input type="date" class="dash-event-date" required min="${today}" style="flex:0 0 150px; ${inputStyle}">
+      ${removable ? '<button type="button" class="remove-event-btn" aria-label="Remove event">&times;</button>' : ''}
+    </div>`;
+  }
+  document.getElementById('dashAddEventBtn').addEventListener('click', () => dashEventsList.insertAdjacentHTML('beforeend', dashEventRowHtml(true)));
+  dashEventsList.addEventListener('click', (e) => { if (e.target.classList.contains('remove-event-btn')) e.target.closest('.event-row').remove(); });
+
+  function openQuoteModal(partnerId, companyName) {
+    quoteTargetPartner = partnerId;
+    document.getElementById('quoteCompanyName').textContent = companyName;
+    dashEventsList.innerHTML = dashEventRowHtml(false);
+    document.getElementById('dashState').value = document.getElementById('dashState').value || 'West Bengal';
+    quoteOverlay.classList.add('open');
+  }
+  function closeQuoteModal() { quoteOverlay.classList.remove('open'); quoteRequestForm.reset(); }
+  document.getElementById('quoteClose').addEventListener('click', closeQuoteModal);
+  quoteOverlay.addEventListener('click', (e) => { if (e.target === quoteOverlay) closeQuoteModal(); });
+
+  quoteRequestForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const names = Array.from(quoteRequestForm.querySelectorAll('.dash-event-name')).map(el => el.value.trim());
+    const dates = Array.from(quoteRequestForm.querySelectorAll('.dash-event-date')).map(el => el.value);
+    if (!/^[0-9]{10}$/.test(profile.phone || '')) {
+      alert('Please add your 10-digit phone number in Profile first — the studio needs it after you confirm the booking.');
+      return;
+    }
+    const btn = quoteRequestForm.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const { error } = await sb.rpc('create_quote', {
+      p_partner: quoteTargetPartner,
+      p_events: names.map((name, i) => ({ name, date: dates[i] })),
+      p_address: document.getElementById('dashAddress').value,
+      p_city: document.getElementById('dashCity').value,
+      p_state: document.getElementById('dashState').value,
+      p_drone: quoteRequestForm.querySelector('input[name="dashDroneCoverage"]:checked').value === 'Yes',
+      p_message: document.getElementById('quoteMessage').value,
+      p_name: profile.full_name,
+      p_phone: profile.phone,
+    });
+    btn.disabled = false;
+    if (error) { alert(SL.errMsg(error)); return; }
+    closeQuoteModal();
+    await refreshAll();
+    document.querySelector('#dashNav button[data-panel="requests"]').click();
+  });
+</script>
+
+</body>
+</html>

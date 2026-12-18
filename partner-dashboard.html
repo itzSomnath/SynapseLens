@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>Partner Dashboard — SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+<style>
+  .revenue-hero{
+    background:linear-gradient(135deg, var(--ink), #201c17); border-radius:20px; padding:32px;
+    color:var(--paper); margin-bottom:32px; display:flex; gap:40px; flex-wrap:wrap;
+  }
+  .revenue-hero .figure .num{font-family:'Space Grotesk'; font-size:34px; font-weight:600;}
+  .revenue-hero .figure .lbl{font-size:12.5px; color:var(--warm-gray); margin-top:4px;}
+  .revenue-hero .figure.gold .num{color:var(--gold-light);}
+  .commission-note{font-size:12.5px; color:var(--warm-gray); margin-top:-10px; margin-bottom:24px;}
+  .partner-form-card{
+    background:#fff; border:1px solid var(--line); border-radius:18px; padding:28px; max-width:680px;
+  }
+  .partner-form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:700px){ .partner-form-grid{grid-template-columns:1fr;} }
+  .save-banner{
+    margin-top:14px; padding:11px 16px; border-radius:10px; font-size:13.5px;
+    background:rgba(30,107,68,0.09); color:#1E6B44;
+  }
+  .error-banner{
+    margin-top:14px; padding:11px 16px; border-radius:10px; font-size:13.5px;
+    background:rgba(179,38,30,0.09); color:#B3261E;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <a id="navPortfolioLink" href="index.html#browse" class="btn btn-ghost">Public Portfolio</a>
+    <a href="index.html" class="btn btn-ghost">Back to Site</a>
+    <button type="button" class="btn btn-gold" id="logoutBtn">Log Out</button>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div class="dash-user">
+      <div class="dash-avatar" id="sidebarAvatar">—</div>
+      <div class="name" id="sidebarName">—</div>
+      <div class="email" id="sidebarEmail">—</div>
+    </div>
+    <div class="dash-nav-label">Menu</div>
+    <div class="dash-nav" id="dashNav">
+      <button type="button" data-panel="overview" class="active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button type="button" data-panel="requests">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2h6l3 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6l3-4z"/><path d="M9 11h6M9 15h6"/></svg>
+        Quote Requests
+      </button>
+      <button type="button" data-panel="bookings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        Bookings
+      </button>
+      <button type="button" data-panel="portfolio">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-4 4-3-3-6 6"/></svg>
+        Portfolio
+      </button>
+      <button type="button" data-panel="revenue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5.5C17 3.6 14.8 2 12 2S7 3.6 7 5.5 9.2 9 12 9s5 1.4 5 3.5S14.8 16 12 16s-5-1.6-5-3.5"/></svg>
+        Revenue
+      </button>
+      <button type="button" data-panel="profile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Profile
+      </button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+
+    <!-- OVERVIEW -->
+    <section class="dash-panel active" id="panel-overview">
+      <h1 id="welcomeHeading">Welcome back</h1>
+      <p class="dash-sub">Here's how your business is doing on SynapseLens.</p>
+      <div id="verifyBanner" hidden style="margin-bottom:22px;"></div>
+      <div class="dash-stats">
+        <div class="dash-stat-card"><div class="stat-icon">📨</div><div class="num" id="statRequests">0</div><div class="lbl">Requests received</div></div>
+        <div class="dash-stat-card"><div class="stat-icon">📅</div><div class="num" id="statBookings">0</div><div class="lbl">Active bookings</div></div>
+        <div class="dash-stat-card"><div class="stat-icon">💰</div><div class="num" id="statRevenue">₹0</div><div class="lbl">Net revenue earned</div></div>
+      </div>
+      <div class="dash-section-title">Recent requests</div>
+      <div id="overviewRequests"></div>
+    </section>
+
+    <!-- QUOTE REQUESTS -->
+    <section class="dash-panel" id="panel-requests">
+      <h1>Quote Requests</h1>
+      <p class="dash-sub">Clients who requested a quote from your company.</p>
+      <div id="requestsTableWrap"></div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section class="dash-panel" id="panel-bookings">
+      <h1>Bookings</h1>
+      <p class="dash-sub">Confirmed &amp; completed bookings — advance already paid by the client.</p>
+      <div id="bookingsTableWrap"></div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section class="dash-panel" id="panel-portfolio">
+      <h1>Portfolio Gallery</h1>
+      <p class="dash-sub">Upload your best shoot highlights — clients see these directly on your <a id="inlinePortfolioLink" href="index.html#browse" style="text-decoration:underline; font-weight:600;">public portfolio page</a>.</p>
+      <div class="partner-form-card">
+        <form id="portfolioUploadForm" class="form-stack">
+          <label>
+            Add Photos (up to 12 at a time — JPG, PNG or WebP)
+            <input type="file" id="portfolioFileInput" accept="image/jpeg,image/png,image/webp" multiple required style="padding:10px; font-size:13.5px;">
+          </label>
+          <label>
+            Caption / Shoot Title (optional)
+            <input type="text" id="portfolioCaptionInput" placeholder="e.g. Royal Wedding Reception, Kolkata">
+          </label>
+          <button type="submit" class="btn-cta-primary" id="portfolioUploadBtn" style="border:none; cursor:pointer; align-self:flex-start;">Upload to Portfolio</button>
+        </form>
+        <div id="portfolioUploadMsg" hidden></div>
+        <div class="dash-section-title" style="margin-top:28px;">Published Work (<span id="portfolioCount">0</span>)</div>
+        <div id="partnerPortfolioGrid"></div>
+      </div>
+    </section>
+
+    <!-- REVENUE -->
+    <section class="dash-panel" id="panel-revenue">
+      <h1>Revenue</h1>
+      <p class="dash-sub">Earnings from bookings made through SynapseLens.</p>
+      <div class="revenue-hero">
+        <div class="figure gold"><div class="num" id="revGross">₹0</div><div class="lbl">Gross revenue</div></div>
+        <div class="figure"><div class="num" id="revCommission">₹0</div><div class="lbl">Platform commission (10%)</div></div>
+        <div class="figure gold"><div class="num" id="revNet">₹0</div><div class="lbl">Net payout to you</div></div>
+      </div>
+      <p class="commission-note">SynapseLens takes a 10% commission on each payment stage (advance and final balance).</p>
+      <div class="dash-section-title">Transaction history</div>
+      <div id="revenueTableWrap"></div>
+      <div class="dash-section-title">Client Reviews</div>
+      <div id="partnerReviewsWrap"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="dash-panel" id="panel-profile">
+      <h1>Business Profile</h1>
+      <p class="dash-sub">Keep your studio details, pricing, and bio up to date — changes reflect immediately on the marketplace.</p>
+      <div class="partner-form-card">
+        <form id="partnerProfileForm" class="form-stack">
+          <div class="partner-form-grid">
+            <label>
+              Company Name
+              <input type="text" id="editCompanyName" required>
+            </label>
+            <label>
+              Owner Name
+              <input type="text" id="editOwnerName" required>
+            </label>
+            <label>
+              City
+              <input type="text" id="editCity" required placeholder="e.g. Durgapur">
+            </label>
+            <label>
+              Phone (+91)
+              <input type="tel" id="editPhone" required pattern="[0-9]{10}" maxlength="10">
+            </label>
+            <label>
+              Primary Category
+              <select id="editCategory">
+                <option value="Wedding Photography">Wedding Photography</option>
+                <option value="Corporate Photography">Corporate Photography</option>
+                <option value="Product Photography">Product Photography</option>
+                <option value="Real Estate Photography">Real Estate Photography</option>
+              </select>
+            </label>
+            <label>
+              Years of Experience
+              <input type="number" id="editExperience" min="0" required>
+            </label>
+            <label>
+              Starting Price (₹)
+              <input type="number" id="editPriceFrom" min="0" required>
+            </label>
+            <label>
+              Advance Required (%)
+              <input type="number" id="editAdvancePercent" min="1" max="100" required>
+            </label>
+          </div>
+          <label>
+            Specialties / Tags (comma-separated)
+            <input type="text" id="editServices" placeholder="e.g. Candid Wedding, Pre-Wedding, Drone, Reels">
+          </label>
+          <label>
+            About Your Studio
+            <textarea id="editBio" rows="3" placeholder="Tell clients about your style, gear, team size, and turnaround time…"></textarea>
+          </label>
+          <label>
+            Update Logo (optional)
+            <input type="file" id="editLogoFile" accept="image/*" style="padding:10px; font-size:13.5px;">
+          </label>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            <button type="submit" class="btn-cta-primary" style="border:none; cursor:pointer;">Save Profile Changes</button>
+            <button type="button" class="dash-btn" id="profileLogoutBtn" style="border-color:#B3261E; color:#B3261E;">Log Out</button>
+          </div>
+        </form>
+        <div id="profileSaveMsg" hidden></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Quotation upload modal -->
+<div class="modal-overlay" id="quotationOverlay">
+  <div class="modal" id="quotationModal">
+    <button type="button" class="modal-close" id="quotationClose">&times;</button>
+    <h3>Send a quotation</h3>
+    <p class="modal-sub">Sending to <strong id="quotationClientName">this client</strong>.</p>
+    <form id="quotationForm">
+      <label style="display:block; margin-bottom:14px;">
+        <span style="font-size:13px; color:var(--graphite); font-weight:500;">Quotation Amount (₹)</span>
+        <input type="number" id="quotationAmount" min="1" required style="width:100%; margin-top:6px; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit;">
+      </label>
+      <label style="display:block; margin-bottom:14px;">
+        <span style="font-size:13px; color:var(--graphite); font-weight:500;">Notes / Package Details</span>
+        <textarea id="quotationNotes" rows="3" placeholder="What's included, delivery timeline, etc." style="width:100%; margin-top:6px; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit; resize:vertical;"></textarea>
+      </label>
+      <label style="display:block; margin-bottom:14px;">
+        <span style="font-size:13px; color:var(--graphite); font-weight:500;">Attach Quotation File (optional, image)</span>
+        <input type="file" id="quotationFile" accept="image/*" style="width:100%; margin-top:6px; font-size:13px;">
+      </label>
+      <button type="submit" class="btn-cta-primary full">Send Quotation</button>
+    </form>
+  </div>
+</div>
+
+<!-- Delivery pipeline modal (Partner side) -->
+<div class="modal-overlay" id="deliveryOverlay">
+  <div class="modal" id="deliveryModal" style="max-width:520px;">
+    <button type="button" class="modal-close" id="deliveryClose">&times;</button>
+    <h3>Manage Delivery</h3>
+    <p class="modal-sub">For <strong id="deliveryClientName">this client</strong>'s booking.</p>
+    <div id="deliveryStageIndicator" style="font-family:'JetBrains Mono'; font-size:11.5px; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:18px;"></div>
+    <div id="deliveryContent"></div>
+  </div>
+</div>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script>
+  const esc = SL.escapeHtml;
+  const sb = SL.sb;
+  const money = SL.money;
+  let me = null;          // profile
+  let partner = null;     // partners row
+  let contact = null;     // partner_contacts row
+  let quotes = [];
+  let portfolio = [];
+  let thumbCache = {};
+
+  const catSelect = document.getElementById('editCategory');
+  catSelect.innerHTML = SL.CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+  (async function init() {
+    me = await SL.requireRole(['partner'], 'partner-login.html');
+    if (!me) return;
+    await loadPartner();
+    syncSidebarHeader();
+    populateProfileForm();
+    await refreshAll();
+  })();
+
+  async function loadPartner() {
+    const [{ data: p }, { data: c }] = await Promise.all([
+      sb.from('partners').select('*').eq('id', me.id).single(),
+      sb.from('partner_contacts').select('*').eq('partner_id', me.id).single(),
+    ]);
+    partner = p; contact = c || { owner_name: '', phone: '' };
+  }
+
+  function syncSidebarHeader() {
+    document.getElementById('sidebarName').textContent = partner.company_name;
+    document.getElementById('sidebarEmail').textContent = me.email;
+    document.getElementById('sidebarAvatar').textContent = partner.company_name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const isNew = Date.now() - new Date(partner.created_at).getTime() < 10 * 60 * 1000;
+    document.getElementById('welcomeHeading').textContent = (isNew ? 'Welcome, ' : 'Welcome back, ') + partner.company_name;
+    const portUrl = 'portfolio.html?company=' + encodeURIComponent(partner.slug);
+    document.getElementById('navPortfolioLink').href = portUrl;
+    document.getElementById('inlinePortfolioLink').href = portUrl;
+
+    const banner = document.getElementById('verifyBanner');
+    if (partner.status === 'approved') {
+      banner.hidden = true;
+    } else {
+      banner.hidden = false;
+      banner.className = partner.status === 'suspended' ? 'error-banner' : 'save-banner';
+      banner.innerHTML = partner.status === 'suspended'
+        ? '<strong>Your listing is paused.</strong> Please contact synapselens2025@gmail.com.'
+        : '<strong>Verification in progress.</strong> Your studio is not visible to clients yet. Upload at least 6 portfolio photos and complete your profile — our team usually verifies studios within 24–48 hours.';
+    }
+  }
+
+  function populateProfileForm() {
+    document.getElementById('editCompanyName').value = partner.company_name || '';
+    document.getElementById('editOwnerName').value = contact.owner_name || '';
+    document.getElementById('editCity').value = partner.city || '';
+    document.getElementById('editPhone').value = contact.phone || '';
+    catSelect.value = SL.CATEGORIES.includes(partner.category) ? partner.category : SL.CATEGORIES[0];
+    document.getElementById('editExperience').value = partner.experience ?? '';
+    document.getElementById('editPriceFrom').value = partner.price_from ?? '';
+    document.getElementById('editAdvancePercent').value = partner.advance_percent || 20;
+    document.getElementById('editServices').value = partner.services || '';
+    document.getElementById('editBio').value = partner.bio || '';
+  }
+
+  async function performLogout() {
+    await SL.showTransition('See you soon!', partner.company_name + ', your dashboard will be here when you\'re back.', 1000);
+    await SL.signOut();
+    window.location.href = 'index.html';
+  }
+  document.getElementById('logoutBtn').addEventListener('click', performLogout);
+  document.getElementById('profileLogoutBtn').addEventListener('click', performLogout);
+
+  document.querySelectorAll('#dashNav button[data-panel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dashNav button[data-panel]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  const STAGE_LABELS = {
+    Requested: 'Requested', Quoted: 'Quoted', Declined: 'Declined', Paid: 'Advance Paid', ShootDone: 'Shoot Completed',
+    RawUploaded: 'Previews Uploaded', SelectionSubmitted: 'Selection Received', SampleAlbumReady: 'Sample Album Sent',
+    FinalAlbumReady: 'Final Album Sent', Approved: 'Approved by Client', Completed: 'Completed',
+  };
+  const STATUS_ORDER = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','Completed'];
+  function isAtLeast(status, target) { return STATUS_ORDER.indexOf(status || 'Requested') >= STATUS_ORDER.indexOf(target); }
+  function getQuote(id) { return quotes.find(q => q.id === id); }
+
+  function statusBadge(status) {
+    const label = STAGE_LABELS[status] || status;
+    let cls = 'status-requested';
+    if (status === 'Quoted') cls = 'status-quoted';
+    else if (status === 'Paid' || status === 'Completed' || status === 'Approved') cls = 'status-paid';
+    else if (status === 'ShootDone' || status === 'RawUploaded' || status === 'SelectionSubmitted') cls = 'status-progress';
+    else if (status === 'SampleAlbumReady' || status === 'FinalAlbumReady') cls = 'status-ready';
+    else if (status === 'Declined') cls = 'status-declined';
+    return `<span class="status-pill ${cls}">${esc(label)}</span>`;
+  }
+
+  function requestActionCell(r) {
+    if (r.status === 'Quoted') return '<span style="color:var(--warm-gray); font-size:13px;">Awaiting client payment</span>';
+    if (r.status === 'Declined') return '<span style="color:#9C241D; font-size:13px;">Declined by client</span>';
+    if (r.status === 'Completed') return '<span style="color:#1E6B44; font-size:13px;">✓ Completed</span>';
+    if (isAtLeast(r.status, 'Paid')) return `<button class="dash-btn" data-delivery-for="${esc(r.id)}">Manage Delivery</button>`;
+    return `<button class="dash-btn" data-quotation-for="${esc(r.id)}">Send Quotation</button>`;
+  }
+
+  function quotationCell(r) {
+    if (!r.quotation_amount) return '<span style="color:var(--warm-gray); font-size:13px;">—</span>';
+    return money(r.quotation_amount) + `<div style="font-size:11.5px; color:var(--warm-gray);">Advance (${esc(r.advance_percent)}%): ${money(r.advance_amount)}</div>`;
+  }
+
+  function eventsCell(r) {
+    const locLine = r.address ? `<div style="font-size:11.5px; color:var(--graphite); margin-top:4px;">📍 ${esc(r.address)}, ${esc(r.city)}, ${esc(r.state)}</div>` : '';
+    return (r.events || []).map(ev => `<div>${esc(ev.name || 'Event')} — ${esc(ev.date || '—')}</div>`).join('') + locLine +
+      (r.drone ? '<div style="color:var(--gold); font-size:11.5px; margin-top:2px;">🚁 Drone requested</div>' : '');
+  }
+
+  function renderRequestsTable(rows, targetId, emptyText) {
+    const el = document.getElementById(targetId);
+    if (!rows.length) { el.innerHTML = `<div class="dash-empty">${emptyText || 'No quote requests yet.'}</div>`; return; }
+    el.innerHTML = `
+      <div class="table-wrap"><table class="dash-table">
+        <thead><tr><th>Client</th><th>Phone</th><th>Event(s)</th><th>Message</th><th>Quotation</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${rows.map(r => {
+            const c = r.quote_contacts;
+            return `<tr>
+              <td>${c ? esc(c.name) : '<span style="color:var(--warm-gray); font-size:12.5px;">🔒 Locked</span>'}</td>
+              <td>${c ? '+91 ' + esc(c.phone) : '<span style="color:var(--warm-gray); font-size:12.5px;">After advance</span>'}</td>
+              <td>${eventsCell(r)}</td>
+              <td style="max-width:220px; color:var(--graphite);">${esc(r.message || '—')}</td>
+              <td>${quotationCell(r)}</td>
+              <td>${statusBadge(r.status)}</td>
+              <td>${requestActionCell(r)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>`;
+    el.querySelectorAll('[data-quotation-for]').forEach(btn => btn.addEventListener('click', () => openQuotationModal(btn.dataset.quotationFor)));
+    el.querySelectorAll('[data-delivery-for]').forEach(btn => btn.addEventListener('click', () => openDeliveryModal(btn.dataset.deliveryFor)));
+  }
+
+  async function renderPortfolioGrid() {
+    const { data } = await sb.from('portfolio_items').select('*').eq('partner_id', me.id).order('created_at');
+    portfolio = data || [];
+    document.getElementById('portfolioCount').textContent = portfolio.length;
+    const grid = document.getElementById('partnerPortfolioGrid');
+    if (!portfolio.length) { grid.innerHTML = '<div class="dash-empty">No portfolio photos uploaded yet. Add your best shots above!</div>'; return; }
+    grid.innerHTML = `<div class="portfolio-thumb-grid">
+      ${portfolio.map(item => `
+        <div class="portfolio-thumb-card">
+          <img src="${esc(item.image_url)}" alt="${esc(item.caption || 'Portfolio photo')}" loading="lazy">
+          <button type="button" class="portfolio-thumb-remove" data-remove-id="${esc(item.id)}" aria-label="Remove photo">&times;</button>
+          ${item.caption ? `<div style="padding:8px 10px; font-size:12px; color:var(--graphite);">${esc(item.caption)}</div>` : ''}
+        </div>`).join('')}
+    </div>`;
+    grid.querySelectorAll('[data-remove-id]').forEach(btn => btn.addEventListener('click', async () => {
+      if (!confirm('Remove this photo from your portfolio?')) return;
+      const item = portfolio.find(x => x.id === btn.dataset.removeId);
+      const { error } = await sb.from('portfolio_items').delete().eq('id', item.id);
+      if (error) { alert(SL.errMsg(error)); return; }
+      await sb.storage.from('public-media').remove([item.storage_path]);
+      renderPortfolioGrid();
+    }));
+  }
+
+  async function refreshAll() {
+    const [{ data: q, error }, { data: payments }, { data: reviews }] = await Promise.all([
+      sb.from('quotes').select('*, quote_contacts(name, phone), quote_files(id, stage, name, path, preview_path)').eq('partner_id', me.id).order('created_at'),
+      sb.from('payments').select('*').eq('partner_id', me.id).order('created_at', { ascending: false }),
+      sb.from('reviews').select('rating, comment, client_name, created_at').eq('partner_id', me.id).order('created_at', { ascending: false }),
+    ]);
+    if (error) { document.getElementById('overviewRequests').innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    quotes = q || [];
+    const bookings = quotes.filter(x => isAtLeast(x.status, 'Paid'));
+    document.getElementById('statRequests').textContent = quotes.length;
+    document.getElementById('statBookings').textContent = bookings.filter(x => x.status !== 'Completed').length;
+
+    const gross = (payments || []).reduce((s, p) => s + p.amount, 0);
+    const commission = (payments || []).reduce((s, p) => s + p.commission, 0);
+    document.getElementById('statRevenue').textContent = money(gross - commission);
+    document.getElementById('revGross').textContent = money(gross);
+    document.getElementById('revCommission').textContent = money(commission);
+    document.getElementById('revNet').textContent = money(gross - commission);
+    const pct = Number(partner.commission_percent);
+    document.querySelector('#panel-revenue .figure:nth-child(2) .lbl').textContent = 'Platform commission (' + pct + '%)';
+    document.querySelector('#panel-revenue .commission-note').textContent =
+      'SynapseLens takes a ' + pct + '% commission on each payment stage (advance and final balance).' +
+      ((payments || []).some(p => p.is_demo) ? ' Payments marked "demo" were recorded in demo mode (no money moved).' : '');
+
+    renderRequestsTable(quotes.slice(-3).reverse(), 'overviewRequests');
+    renderRequestsTable(quotes.slice().reverse(), 'requestsTableWrap');
+    renderRequestsTable(bookings.slice().reverse(), 'bookingsTableWrap', 'No confirmed bookings yet — these appear once a client pays their advance.');
+
+    const revenueEl = document.getElementById('revenueTableWrap');
+    revenueEl.innerHTML = !(payments || []).length ? '<div class="dash-empty">No transactions yet.</div>' : `
+      <div class="table-wrap"><table class="dash-table">
+        <thead><tr><th>Date</th><th>Stage</th><th>Gross Amount</th><th>Commission</th><th>Net</th></tr></thead>
+        <tbody>${payments.map(p => `<tr>
+          <td>${new Date(p.created_at).toLocaleDateString('en-IN')}</td>
+          <td>${p.stage === 'final' ? 'Final' : 'Advance'}${p.is_demo ? ' <span style="font-size:11px; color:var(--warm-gray);">(demo)</span>' : ''}</td>
+          <td>${money(p.amount)}</td><td>${money(p.commission)}</td><td>${money(p.amount - p.commission)}</td></tr>`).join('')}</tbody>
+      </table></div>`;
+
+    const reviewsEl = document.getElementById('partnerReviewsWrap');
+    reviewsEl.innerHTML = !(reviews || []).length ? '<div class="dash-empty">No client reviews yet.</div>' :
+      `<div class="saved-grid">${reviews.map(r => `<div class="saved-card">
+          <div class="rating-stars" style="margin-bottom:6px;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          <p style="font-size:13.5px; color:var(--graphite); line-height:1.55; margin-bottom:10px;">"${esc(r.comment)}"</p>
+          <div style="font-size:12px; color:var(--warm-gray);">— ${esc(r.client_name || 'Client')}</div>
+        </div>`).join('')}</div>`;
+
+    renderPortfolioGrid();
+  }
+
+  // ── Portfolio upload ──
+  const portfolioUploadForm = document.getElementById('portfolioUploadForm');
+  const portfolioUploadMsg = document.getElementById('portfolioUploadMsg');
+  const portfolioUploadBtn = document.getElementById('portfolioUploadBtn');
+
+  portfolioUploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    portfolioUploadMsg.hidden = true;
+    const files = Array.from(document.getElementById('portfolioFileInput').files || []).slice(0, 12);
+    if (!files.length) return;
+    const caption = document.getElementById('portfolioCaptionInput').value.trim().slice(0, 140);
+    portfolioUploadBtn.disabled = true;
+    let added = 0; const failed = [];
+    for (let i = 0; i < files.length; i++) {
+      portfolioUploadBtn.textContent = 'Uploading ' + (i + 1) + '/' + files.length + '…';
+      try {
+        const up = await SL.uploadPublicImage(me.id, 'portfolio', files[i], 1800);
+        const { error } = await sb.from('portfolio_items').insert({ partner_id: me.id, image_url: up.url, storage_path: up.path, caption });
+        if (error) throw error;
+        added++;
+      } catch (err) { failed.push(files[i].name + ' (' + SL.errMsg(err) + ')'); }
+    }
+    portfolioUploadBtn.disabled = false;
+    portfolioUploadBtn.textContent = 'Upload to Portfolio';
+    portfolioUploadForm.reset();
+    renderPortfolioGrid();
+    portfolioUploadMsg.className = failed.length ? 'error-banner' : 'save-banner';
+    portfolioUploadMsg.textContent = added + ' photo(s) added to your portfolio.' + (failed.length ? ' Failed: ' + failed.join(', ') : '');
+    portfolioUploadMsg.hidden = false;
+  });
+
+  // ── Profile editing ──
+  const partnerProfileForm = document.getElementById('partnerProfileForm');
+  const profileSaveMsg = document.getElementById('profileSaveMsg');
+
+  partnerProfileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    profileSaveMsg.hidden = true;
+    const btn = partnerProfileForm.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const changes = {
+        company_name: document.getElementById('editCompanyName').value.trim(),
+        city: document.getElementById('editCity').value.trim(),
+        category: catSelect.value,
+        experience: Number(document.getElementById('editExperience').value || 0),
+        price_from: Number(document.getElementById('editPriceFrom').value || 0),
+        advance_percent: Number(document.getElementById('editAdvancePercent').value || 20),
+        services: document.getElementById('editServices').value.trim(),
+        bio: document.getElementById('editBio').value.trim(),
+      };
+      const logoFile = document.getElementById('editLogoFile').files[0];
+      if (logoFile) changes.logo_url = (await SL.uploadPublicImage(me.id, 'logo', logoFile, 400)).url;
+      const { error } = await sb.from('partners').update(changes).eq('id', me.id);
+      if (error) throw error;
+      const { error: cErr } = await sb.from('partner_contacts').update({
+        owner_name: document.getElementById('editOwnerName').value.trim(),
+        phone: document.getElementById('editPhone').value.trim(),
+      }).eq('partner_id', me.id);
+      if (cErr) throw cErr;
+      await sb.auth.updateUser({ data: { company_name: changes.company_name } }).catch(() => {});
+      await loadPartner();
+      syncSidebarHeader();
+      populateProfileForm();
+      document.getElementById('editLogoFile').value = '';
+      profileSaveMsg.className = 'save-banner';
+      profileSaveMsg.textContent = 'Business profile updated!' + (partner.status === 'approved' ? ' Your public listing shows these changes now.' : '');
+    } catch (err) {
+      profileSaveMsg.className = 'error-banner';
+      profileSaveMsg.textContent = 'Could not save profile: ' + SL.errMsg(err);
+    } finally {
+      btn.disabled = false;
+      profileSaveMsg.hidden = false;
+    }
+  });
+
+  // ── Send Quotation ──
+  const quotationOverlay = document.getElementById('quotationOverlay');
+  const quotationForm = document.getElementById('quotationForm');
+  const quotationSubmitBtn = quotationForm.querySelector('button[type="submit"]');
+  const quotationErrorEl = document.createElement('p');
+  quotationErrorEl.style.cssText = 'color:#B3261E; font-size:13px; background:rgba(179,38,30,0.08); padding:11px 14px; border-radius:10px; margin-bottom:14px; display:none;';
+  quotationForm.insertBefore(quotationErrorEl, quotationForm.firstChild);
+  let quotationTargetId = null;
+
+  function openQuotationModal(quoteId) {
+    quotationTargetId = quoteId;
+    quotationErrorEl.style.display = 'none';
+    document.getElementById('quotationClientName').textContent = 'this client (advance: ' + partner.advance_percent + '%)';
+    quotationOverlay.classList.add('open');
+  }
+  function closeQuotationModal() { quotationOverlay.classList.remove('open'); quotationForm.reset(); quotationTargetId = null; }
+  document.getElementById('quotationClose').addEventListener('click', closeQuotationModal);
+  quotationOverlay.addEventListener('click', (e) => { if (e.target === quotationOverlay) closeQuotationModal(); });
+
+  quotationForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    quotationErrorEl.style.display = 'none';
+    quotationSubmitBtn.disabled = true;
+    quotationSubmitBtn.textContent = 'Sending…';
+    try {
+      let filePath = null;
+      const file = document.getElementById('quotationFile').files[0];
+      if (file) {
+        const blob = await SL.imageToJpeg(file, 2000, 0.85);
+        filePath = quotationTargetId + '/quotation/' + SL.randomId() + '.jpg';
+        const { error: upErr } = await sb.storage.from('deliveries').upload(filePath, blob, { contentType: 'image/jpeg' });
+        if (upErr) throw upErr;
+      }
+      const { error } = await sb.rpc('send_quotation', {
+        p_quote: quotationTargetId,
+        p_amount: Math.round(Number(document.getElementById('quotationAmount').value)),
+        p_notes: document.getElementById('quotationNotes').value,
+        p_file: filePath,
+      });
+      if (error) throw error;
+      closeQuotationModal();
+      refreshAll();
+    } catch (err) {
+      quotationErrorEl.textContent = 'Could not send the quotation: ' + SL.errMsg(err);
+      quotationErrorEl.style.display = 'block';
+    } finally {
+      quotationSubmitBtn.disabled = false;
+      quotationSubmitBtn.textContent = 'Send Quotation';
+    }
+  });
+
+  // ── Delivery pipeline (partner side) ──
+  const deliveryOverlay = document.getElementById('deliveryOverlay');
+  const deliveryContent = document.getElementById('deliveryContent');
+  const deliveryStageIndicator = document.getElementById('deliveryStageIndicator');
+  let deliveryTargetId = null;
+
+  async function thumbGrid(q, stage) {
+    const files = (q.quote_files || []).filter(f => f.stage === stage);
+    if (!files.length) return '<div class="dash-empty">None uploaded yet.</div>';
+    const need = files.map(f => f.preview_path).filter(p => !thumbCache[p]);
+    if (need.length) {
+      const { data } = await sb.storage.from('deliveries').createSignedUrls(need, 3600);
+      (data || []).forEach(d => { if (d.signedUrl) thumbCache[d.path] = d.signedUrl; });
+    }
+    return `<div style="font-size:12px; color:var(--warm-gray); margin-top:8px;">${files.length} file(s)</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0 12px;">
+      ${files.slice(0, 24).map(f => `<img src="${esc(thumbCache[f.preview_path] || '')}" alt="${esc(f.name)}" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; border:1px solid var(--line);">`).join('')}
+    </div>`;
+  }
+
+  // Uploads every file for a stage, then moves the booking to the next stage.
+  async function uploadStage(q, stage, input, btn, nextStatus) {
+    const files = Array.from(input.files || []);
+    if (!files.length) { alert('Choose at least one photo first.'); return; }
+    btn.disabled = true;
+    const failed = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      btn.textContent = 'Uploading ' + (i + 1) + '/' + files.length + '…';
+      try {
+        if (f.size > 50 * 1024 * 1024) throw new Error('larger than 50 MB');
+        const id = SL.randomId();
+        const web = await SL.imageToJpeg(f, 1600, 0.82);
+        let path, previewPath;
+        if (stage === 'preview') {
+          path = previewPath = q.id + '/preview/' + id + '.jpg';
+          const { error } = await sb.storage.from('deliveries').upload(previewPath, web, { contentType: 'image/jpeg' });
+          if (error) throw error;
+        } else {
+          path = q.id + '/' + stage + '/' + id + '-' + SL.safeFileName(f.name);
+          previewPath = q.id + '/' + stage + '-web/' + id + '.jpg';
+          const r1 = await sb.storage.from('deliveries').upload(path, f, { contentType: f.type || 'image/jpeg' });
+          if (r1.error) throw r1.error;
+          const r2 = await sb.storage.from('deliveries').upload(previewPath, web, { contentType: 'image/jpeg' });
+          if (r2.error) throw r2.error;
+        }
+        const { error } = await sb.from('quote_files').insert({ quote_id: q.id, stage, name: f.name, path, preview_path: previewPath, size_bytes: f.size });
+        if (error) throw error;
+      } catch (err) { failed.push(f.name + ': ' + SL.errMsg(err)); }
+    }
+    if (failed.length === files.length) {
+      btn.disabled = false; btn.textContent = 'Try again';
+      alert('Upload failed:\n' + failed.join('\n'));
+      return;
+    }
+    const { error } = await sb.rpc('partner_advance', { p_quote: q.id, p_to: nextStatus });
+    if (error) alert(SL.errMsg(error));
+    else if (failed.length) alert('Some files could not be uploaded:\n' + failed.join('\n'));
+    await refreshAll();
+    renderDeliveryModal();
+  }
+
+  function openDeliveryModal(quoteId) {
+    deliveryTargetId = quoteId;
+    deliveryContent.innerHTML = '<p style="font-size:14px; color:var(--warm-gray);">Loading…</p>';
+    deliveryOverlay.classList.add('open');
+    renderDeliveryModal();
+  }
+  function closeDeliveryModal() { deliveryOverlay.classList.remove('open'); deliveryTargetId = null; }
+  document.getElementById('deliveryClose').addEventListener('click', closeDeliveryModal);
+  deliveryOverlay.addEventListener('click', (e) => { if (e.target === deliveryOverlay) closeDeliveryModal(); });
+
+  async function renderDeliveryModal() {
+    const q = getQuote(deliveryTargetId);
+    if (!q) return;
+    document.getElementById('deliveryClientName').textContent = q.quote_contacts ? q.quote_contacts.name : 'this client';
+    deliveryStageIndicator.textContent = 'Current stage: ' + (STAGE_LABELS[q.status] || q.status);
+    const p = (t) => `<p style="font-size:14px; color:var(--graphite); margin-bottom:12px;">${t}</p>`;
+    const picker = (id, label) => `<input type="file" id="${id}" accept="image/jpeg,image/png,image/webp" multiple style="margin-bottom:14px; font-size:13px;"><br><button type="button" class="dash-btn" id="${id}Btn">${label}</button>`;
+    let html = '';
+    switch (q.status) {
+      case 'Paid': html = p('Once the shoot is done, mark it complete to start uploading previews for the client.') + '<button type="button" class="dash-btn" id="markShootDoneBtn">Mark Shoot as Completed</button>'; break;
+      case 'ShootDone': html = p('Upload preview images for the client to pick favourites from. We store a web-size copy (1600px) — originals stay with you.') + picker('rawUpload', 'Upload Previews'); break;
+      case 'RawUploaded': html = p('Previews sent. Waiting for the client to submit their selection.') + await thumbGrid(q, 'preview'); break;
+      case 'SelectionSubmitted':
+        html = p('<strong>Client\'s selection:</strong>') +
+          `<p style="font-size:13.5px; color:var(--graphite); background:var(--paper); padding:12px 14px; border-radius:10px; margin-bottom:16px; white-space:pre-wrap;">${esc(q.selection_notes || 'No notes provided.')}</p>` +
+          p('Upload the edited sample album in full resolution (max 50 MB per photo). The client can download originals once 50% of the quotation is paid.') + picker('sampleUpload', 'Upload Sample Album');
+        break;
+      case 'SampleAlbumReady':
+        html = p('Sample album sent.') + await thumbGrid(q, 'sample') + p('When ready, upload the final album in full resolution.') + picker('finalUpload', 'Upload Final Album');
+        break;
+      case 'FinalAlbumReady': html = p('Final album sent. Waiting for the client to approve it.') + await thumbGrid(q, 'final'); break;
+      case 'Approved': html = p('Client approved the final album! Waiting for them to pay the remaining balance.'); break;
+      case 'Completed': html = `<p style="font-size:14px; color:#1E6B44;">✓ Booking completed — full payment received.</p>`; break;
+    }
+    if (deliveryTargetId !== q.id) return;
+    deliveryContent.innerHTML = html;
+
+    const markShootDoneBtn = document.getElementById('markShootDoneBtn');
+    if (markShootDoneBtn) markShootDoneBtn.addEventListener('click', async () => {
+      markShootDoneBtn.disabled = true;
+      const { error } = await sb.rpc('partner_advance', { p_quote: q.id, p_to: 'ShootDone' });
+      if (error) { markShootDoneBtn.disabled = false; alert(SL.errMsg(error)); return; }
+      await refreshAll(); renderDeliveryModal();
+    });
+    const bind = (id, stage, next) => {
+      const btn = document.getElementById(id + 'Btn');
+      if (btn) btn.addEventListener('click', () => uploadStage(q, stage, document.getElementById(id), btn, next));
+    };
+    bind('rawUpload', 'preview', 'RawUploaded');
+    bind('sampleUpload', 'sample', 'SampleAlbumReady');
+    bind('finalUpload', 'final', 'FinalAlbumReady');
+  }
+</script>
+
+</body>
+</html>

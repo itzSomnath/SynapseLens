@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>Contact &amp; Support — SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#browse">Browse Companies</a>
+    <a href="index.html#categories">Categories</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" style="color:var(--ink); font-weight:600;">Contact</a>
+    <a href="partner-login.html?mode=register">Become a Partner</a>
+  </div>
+  <div class="nav-cta">
+    <span id="userGreeting" class="user-greeting" hidden></span>
+    <a href="dashboard.html" class="btn btn-ghost" id="dashboardLink" hidden>Dashboard</a>
+    <a href="login.html" class="btn btn-ghost" id="openLogin">Log In</a>
+    <a href="login.html?mode=register" class="btn btn-gold" id="openRegister">Get Started</a>
+  </div>
+  <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html#browse">Browse Companies</a>
+  <a href="index.html#categories">Categories</a>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="partner-login.html?mode=register">Become a Partner</a>
+  <hr>
+  <span id="userGreetingMobile" class="user-greeting" hidden></span>
+  <a href="dashboard.html" class="btn btn-ghost" id="dashboardLinkMobile" hidden>Dashboard</a>
+  <a href="login.html" class="btn btn-ghost" id="openLoginMobile">Log In</a>
+  <a href="login.html?mode=register" class="btn btn-gold" id="openRegisterMobile">Get Started</a>
+</div>
+
+<header class="page-hero">
+  <div class="eyebrow">Support &amp; Inquiries</div>
+  <h1>We're here to help with <em>every shoot</em>.</h1>
+  <p class="sub">Questions about a booking, partner onboarding, or platform support? Reach our team directly — every inquiry receives a tracked ticket reference.</p>
+</header>
+
+<main class="page-content">
+  <div class="contact-grid">
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="info-card dark">
+        <div class="eyebrow">Direct Support</div>
+        <h3>SynapseLens Team</h3>
+        <p style="margin-bottom:18px;">As an early-stage marketplace led by founder Somnath Low, your message goes straight to our core operations team — no automated dead ends.</p>
+        <div style="font-size:14px; line-height:1.9;">
+          <div><strong>Email:</strong> <a href="mailto:synapselens2025@gmail.com" style="color:var(--gold-light); text-decoration:underline;">synapselens2025@gmail.com</a></div>
+          <div><strong>Launch Regions:</strong> Durgapur, Asansol &amp; Kolkata, West Bengal</div>
+          <div><strong>Response Time:</strong> Within 24 hours</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="eyebrow">Quick Links</div>
+        <h3>Looking for something specific?</h3>
+        <ul>
+          <li><a href="faqs.html" style="text-decoration:underline;">Read our FAQs</a> for answers on advance payments, 50% download unlock, and commission.</li>
+          <li><a href="partner-login.html?mode=register" style="text-decoration:underline;">Register as a Founding Partner</a> to list your studio on SynapseLens.</li>
+          <li><a href="refund.html" style="text-decoration:underline;">View Refund &amp; Cancellation Policy</a> for booking changes and dispute resolution.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="eyebrow">Open a Support Ticket</div>
+      <h2 style="margin-bottom:18px;">Send us a message</h2>
+      <form id="contactForm" class="form-stack">
+        <label>
+          Full Name
+          <input type="text" name="name" required placeholder="Your name">
+        </label>
+        <label>
+          Email Address
+          <input type="email" name="email" required placeholder="you@email.com">
+        </label>
+        <label>
+          I am a…
+          <select name="role">
+            <option value="Client">Client (booking a shoot)</option>
+            <option value="Photography Partner">Photography Partner / Studio</option>
+            <option value="Business / Enterprise">Business / Corporate Inquiry</option>
+          </select>
+        </label>
+        <label>
+          Topic
+          <select name="topic">
+            <option value="Booking & Quote Help">Booking &amp; Quote Help</option>
+            <option value="Partner Onboarding">Partner Onboarding</option>
+            <option value="Payment or Delivery Issue">Payment or Delivery Issue</option>
+            <option value="Feedback & General">Feedback &amp; General Inquiry</option>
+          </select>
+        </label>
+        <label>
+          Message
+          <textarea name="message" rows="4" required placeholder="Share your booking details or question…"></textarea>
+        </label>
+        <button type="submit" class="btn-cta-primary full" id="contactSubmitBtn">Submit Support Request</button>
+      </form>
+      <div id="contactSuccess" hidden style="margin-top:18px; padding:20px; border-radius:14px; background:rgba(30,107,68,0.08); color:#1E6B44; font-size:14px; line-height:1.65;"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div class="foot-top-line"></div>
+  <div class="foot-grid">
+    <div class="foot-col foot-brand">
+      <a href="index.html" class="logo" style="margin-bottom:16px;">
+        <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+        SynapseLens
+      </a>
+      <p class="foot-tagline">Bringing Moments to the Right Lens.<br>India's verified photography marketplace — Find. Compare. Book.</p>
+      <div class="foot-social">
+        <a href="mailto:synapselens2025@gmail.com" aria-label="Email SynapseLens" title="synapselens2025@gmail.com" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </a>
+        <a href="about.html" aria-label="About SynapseLens" title="About SynapseLens" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>
+        </a>
+        <a href="faqs.html" aria-label="SynapseLens FAQs" title="Frequently Asked Questions" class="social-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="foot-col"><h4>Explore</h4>
+      <a href="index.html#browse">Browse Companies</a><a href="index.html#categories">Categories</a><a href="index.html#how">How It Works</a><a href="faqs.html">FAQs</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About Us</a><a href="partner-login.html?mode=register">Become a Partner</a><a href="partner-login.html">Partner Login</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div>© 2026 SynapseLens. All rights reserved. · Founded by Somnath Low &amp; Mrigangshi Ghosh · West Bengal, India</div>
+    <a href="#" class="foot-top-link mono">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script>
+  SL.initNav();
+
+  function makeTicketId() {
+    const d = new Date();
+    const ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
+    const rand = String(Math.floor(10000 + Math.random() * 90000));
+    return 'SL-' + ymd + '-' + rand;
+  }
+
+  const form = document.getElementById('contactForm');
+  const successBox = document.getElementById('contactSuccess');
+  const submitBtn = document.getElementById('contactSubmitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+    successBox.hidden = true;
+    const { data: ticketId, error } = await SL.sb.rpc('submit_contact', {
+      p_role: data.role || '', p_topic: data.topic || '', p_name: data.name || '',
+      p_email: data.email || '', p_message: data.message || '',
+    });
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit Support Request';
+    successBox.hidden = false;
+    if (error) {
+      successBox.innerHTML = '<strong>Could not send your message.</strong><br>' + SL.escapeHtml(SL.errMsg(error)) +
+        ' You can also email us at <a href="mailto:synapselens2025@gmail.com">synapselens2025@gmail.com</a>.';
+      return;
+    }
+    form.reset();
+    successBox.innerHTML = '<strong>Support ticket created: ' + SL.escapeHtml(ticketId) + '</strong><br>' +
+      'Thank you, ' + SL.escapeHtml(data.name) + '. A confirmation has been sent to <strong>' + SL.escapeHtml(data.email) + '</strong>. Expected response: within 24 hours.';
+  });
+</script>
+</body>
+</html>

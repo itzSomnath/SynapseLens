@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>Partner Sign In — SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+<style>
+  .auth-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:120px 24px 60px;}
+  .auth-card{width:100%; max-width:460px; text-align:center;}
+  .auth-badge{
+    width:100px; height:100px; border-radius:50%; background:rgba(198,161,91,0.12);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 24px;
+  }
+  .auth-badge img{width:60px; height:auto;}
+  .auth-card h1{font-size:26px; font-weight:600; letter-spacing:-0.01em; margin-bottom:8px;}
+  .auth-card .auth-sub{font-size:14px; color:var(--graphite); margin-bottom:8px;}
+  .auth-card .auth-sub button{color:var(--ink); font-weight:600; text-decoration:underline; background:none; border:none; cursor:pointer; font-size:inherit; font-family:inherit;}
+  .partner-tag{
+    display:inline-block; font-family:'JetBrains Mono'; font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--gold); background:rgba(198,161,91,0.12);
+    padding:5px 14px; border-radius:100px; margin-bottom:20px;
+  }
+  .auth-form{text-align:left; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:#fff; margin-top:24px;}
+  .auth-form label{display:block; padding:15px 20px; border-bottom:1px solid var(--line);}
+  .auth-form label:last-of-type{border-bottom:none;}
+  .auth-form .field-label{font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--warm-gray); display:block; margin-bottom:5px;}
+  .auth-form input{width:100%; border:none; font-family:inherit; font-size:15px; background:none; padding:0;}
+  .auth-form input:focus{outline:none;}
+  .phone-input{display:flex; align-items:center; border:none; background:none; padding:0;}
+  .phone-prefix{background:none; border-right:1px solid var(--line); padding-right:10px;}
+  .auth-error{color:#B3261E; font-size:13px; background:rgba(179,38,30,0.08); padding:11px 14px; border-radius:10px; margin:18px 0; text-align:left; display:none;}
+  .auth-error.show{display:block;}
+  .auth-success{color:#1E6B44; font-size:13px; background:rgba(30,107,68,0.08); padding:11px 14px; border-radius:10px; margin:18px 0; text-align:left;}
+  .auth-submit{
+    width:100%; padding:15px; border-radius:100px; border:none; background:var(--ink); color:var(--paper);
+    font-size:15px; font-weight:600; cursor:pointer; transition:background .2s ease; font-family:inherit; margin-top:20px;
+  }
+  .auth-submit:hover{background:var(--gold); color:var(--ink);}
+  .auth-submit:disabled{opacity:0.5; cursor:default;}
+  .auth-back{display:block; margin-top:26px; font-size:13.5px; color:var(--warm-gray); background:none; border:none; cursor:pointer; width:100%;}
+  .auth-back:hover{color:var(--ink);}
+  .otp-input{
+    width:100%; border:none; font-family:'JetBrains Mono'; font-size:26px; letter-spacing:0.4em;
+    background:none; padding:0; text-align:center;
+  }
+  .otp-input:focus{outline:none;}
+  .resend-row{font-size:13px; color:var(--warm-gray); margin-top:14px;}
+  .resend-row button{color:var(--ink); font-weight:600; text-decoration:underline; background:none; border:none; cursor:pointer; font-size:inherit; font-family:inherit;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <a href="index.html" class="btn btn-ghost">Back to Site</a>
+    <a href="login.html" class="btn btn-ghost">Client Login</a>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-badge"><img src="media/photos/synapselens-icon.png" alt=""></div>
+    <div class="partner-tag">Partner Portal</div>
+
+    <!-- STEP 1: details / email -->
+    <div id="stepDetails">
+      <h1 id="authHeading">Sign in to your business account</h1>
+      <p class="auth-sub" id="authSub">Or <button type="button" id="toggleMode">register your company</button></p>
+
+      <p class="auth-error" id="authError"></p>
+
+      <form id="detailsForm">
+        <div class="auth-form">
+          <div id="registerOnlyFields" hidden>
+            <label>
+              <span class="field-label">Company Name</span>
+              <input type="text" name="companyName" placeholder="e.g. Velora Visuals">
+            </label>
+            <label>
+              <span class="field-label">Owner Name</span>
+              <input type="text" name="ownerName" placeholder="Your name">
+            </label>
+            <label>
+              <span class="field-label">City</span>
+              <input type="text" name="city" placeholder="e.g. Durgapur">
+            </label>
+            <label>
+              <span class="field-label">Phone</span>
+              <div class="phone-input">
+                <span class="phone-prefix">+91</span>
+                <input type="tel" name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="98xxxxxxxx" style="margin-left:10px;">
+              </div>
+            </label>
+            <label>
+              <span class="field-label">Years of Experience</span>
+              <input type="number" name="experience" min="0" placeholder="e.g. 3">
+            </label>
+            <label>
+              <span class="field-label">Category</span>
+              <select name="category" style="width:100%; border:none; font-family:inherit; font-size:15px; background:none; padding:0;">
+                <option value="Wedding Photography">Wedding Photography</option>
+                <option value="Corporate Photography">Corporate Photography</option>
+                <option value="Product Photography">Product Photography</option>
+                <option value="Real Estate Photography">Real Estate Photography</option>
+                <option value="Pre-Wedding &amp; Engagement">Pre-Wedding &amp; Engagement</option>
+                <option value="Birthday &amp; Baby Shoot">Birthday &amp; Baby Shoot</option>
+                <option value="Maternity &amp; Family Portraits">Maternity &amp; Family Portraits</option>
+                <option value="Food &amp; Restaurant">Food &amp; Restaurant</option>
+                <option value="Fashion &amp; Jewellery">Fashion &amp; Jewellery</option>
+                <option value="Drone &amp; Cinematography">Drone &amp; Cinematography</option>
+              </select>
+            </label>
+            <label>
+              <span class="field-label">Starting Price (₹)</span>
+              <input type="number" name="priceFrom" min="0" placeholder="e.g. 50000">
+            </label>
+            <label>
+              <span class="field-label">Advance Payment Required (%)</span>
+              <input type="number" name="advancePercent" min="1" max="100" placeholder="e.g. 20">
+            </label>
+            <label>
+              <span class="field-label">Company Logo</span>
+              <input type="file" name="logo" accept="image/*" style="padding:2px 0; font-size:13px;">
+            </label>
+          </div>
+          <label>
+            <span class="field-label">Email</span>
+            <input type="email" name="email" required placeholder="business@email.com">
+          </label>
+        </div>
+
+        <div id="partnerTermsSection" hidden style="margin-top:18px;">
+          <div style="max-height:160px; overflow-y:auto; border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:12.5px; color:var(--graphite); line-height:1.6; background:var(--paper); text-align:left;">
+            <strong>SynapseLens Partner Terms (summary)</strong>
+            <ul style="margin:8px 0 0; padding-left:18px;">
+              <li>SynapseLens charges a platform commission of <strong>10% on the advance payment</strong> and <strong>10% on the final payment</strong> for each booking made through the platform.</li>
+              <li>After the advance is paid, you'll mark the shoot complete, then upload preview images for the client to review and select from.</li>
+              <li>Full-resolution downloads for the client unlock only once at least 50% of the total quotation has been paid.</li>
+              <li>New studios are reviewed by the SynapseLens team before they appear in search (usually within 24–48 hours).</li>
+              <li>If the client requests corrections, discuss them directly with the client — only finished files (sample album, final album) should be uploaded through the platform, not exchanged during correction discussions.</li>
+              <li>The final payment is due once the client approves the final album. If a client doesn't complete payment within 7 days of full delivery, SynapseLens may pursue recovery through formal/legal channels.</li>
+              <li>You are responsible for the quality, accuracy, and legality of your listed services, pricing, and delivered work.</li>
+            </ul>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:12px; font-size:13px; color:var(--graphite); text-align:left;">
+            <input type="checkbox" id="partnerTermsCheckbox" style="margin-top:3px; accent-color:var(--gold);">
+            <span>I have read and agree to the SynapseLens Partner Terms & Conditions.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="auth-submit" id="sendOtpBtn">Send Verification Code</button>
+      </form>
+
+      <button type="button" class="auth-back" onclick="window.location.href='index.html'">← Back to homepage</button>
+    </div>
+
+    <!-- STEP 2: OTP entry -->
+    <div id="stepOtp" hidden>
+      <h1>Enter verification code</h1>
+      <p class="auth-sub" id="otpSub">We've emailed a 6-digit code to your address.</p>
+
+      <p class="auth-error" id="otpError"></p>
+      <p class="auth-success" id="otpSuccess" hidden></p>
+
+      <form id="otpForm">
+        <div class="auth-form">
+          <label>
+            <span class="field-label">Verification Code</span>
+            <input type="text" class="otp-input" id="otpCode" maxlength="6" inputmode="numeric" placeholder="000000" required>
+          </label>
+        </div>
+        <button type="submit" class="auth-submit" id="verifyOtpBtn">Verify &amp; Continue</button>
+      </form>
+
+      <p class="resend-row">Didn't get it? <button type="button" id="resendOtp">Resend code</button></p>
+      <button type="button" class="auth-back" id="backToDetails">← Back</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script>
+  const sb = SL.sb;
+  const params = new URLSearchParams(location.search);
+  let mode = params.get('mode') === 'register' ? 'register' : 'login';
+
+  const heading = document.getElementById('authHeading');
+  const sub = document.getElementById('authSub');
+  const registerFields = document.getElementById('registerOnlyFields');
+  const sendOtpBtn = document.getElementById('sendOtpBtn');
+  const authError = document.getElementById('authError');
+  const detailsForm = document.getElementById('detailsForm');
+  const stepDetails = document.getElementById('stepDetails');
+  const stepOtp = document.getElementById('stepOtp');
+  const otpSub = document.getElementById('otpSub');
+  const otpError = document.getElementById('otpError');
+  const otpSuccess = document.getElementById('otpSuccess');
+  const otpForm = document.getElementById('otpForm');
+  const otpCodeInput = document.getElementById('otpCode');
+  const REQUIRED = ['companyName','ownerName','city','phone','experience','priceFrom','advancePercent'];
+
+  let pendingEmail = null;
+  let pendingData = null;
+  let pendingLogo = null;
+
+  // Already signed in as a partner → straight to the dashboard
+  SL.getProfile().then((p) => { if (p) window.location.replace(SL.homeFor(p.role)); }).catch(() => {});
+
+  function applyMode() {
+    const isLogin = mode === 'login';
+    heading.textContent = isLogin ? 'Sign in to your business account' : 'Register your company';
+    sub.innerHTML = isLogin
+      ? 'Or <button type="button" id="toggleMode">register your company</button>'
+      : 'Already a partner? <button type="button" id="toggleMode">Sign in</button>';
+    registerFields.hidden = isLogin;
+    document.getElementById('partnerTermsSection').hidden = isLogin;
+    REQUIRED.forEach(n => { detailsForm.querySelector('[name="' + n + '"]').required = !isLogin; });
+    document.getElementById('toggleMode').addEventListener('click', () => {
+      mode = isLogin ? 'register' : 'login';
+      authError.classList.remove('show');
+      applyMode();
+    });
+  }
+  applyMode();
+
+  function fail(el, msg) { el.textContent = msg; el.classList.add('show'); }
+
+  async function sendCode() {
+    const options = mode === 'register'
+      ? { shouldCreateUser: true, data: {
+          role: 'partner',
+          company_name: pendingData.companyName.trim(),
+          owner_name: pendingData.ownerName.trim(),
+          full_name: pendingData.ownerName.trim(),
+          city: pendingData.city.trim(),
+          phone: pendingData.phone,
+          experience: pendingData.experience,
+          category: pendingData.category,
+          price_from: pendingData.priceFrom,
+          advance_percent: pendingData.advancePercent,
+        } }
+      : { shouldCreateUser: false };
+    const { error } = await sb.auth.signInWithOtp({ email: pendingEmail, options });
+    if (error) throw error;
+  }
+
+  detailsForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authError.classList.remove('show');
+    const formData = new FormData(detailsForm);
+    const data = Object.fromEntries(formData);
+    if (mode === 'register') {
+      if (!document.getElementById('partnerTermsCheckbox').checked) { fail(authError, 'Please agree to the Partner Terms & Conditions to continue.'); return; }
+      if (!/^[0-9]{10}$/.test(data.phone || '')) { fail(authError, 'Enter a valid 10-digit phone number.'); return; }
+      const logo = formData.get('logo');
+      pendingLogo = logo && logo.size ? logo : null;
+    }
+    pendingEmail = String(data.email || '').trim().toLowerCase();
+    pendingData = data;
+
+    sendOtpBtn.disabled = true;
+    sendOtpBtn.textContent = 'Sending…';
+    try {
+      await sendCode();
+    } catch (err) {
+      fail(authError, mode === 'login' && /signups not allowed|not found/i.test(err.message || '')
+        ? 'No business account found with that email. Register your company instead.'
+        : SL.errMsg(err));
+      return;
+    } finally {
+      sendOtpBtn.disabled = false;
+      sendOtpBtn.textContent = 'Send Verification Code';
+    }
+    otpSub.textContent = "We've emailed a 6-digit code to " + pendingEmail + '. It expires in 10 minutes.';
+    stepDetails.hidden = true;
+    stepOtp.hidden = false;
+    otpError.classList.remove('show');
+    otpSuccess.hidden = true;
+    otpCodeInput.value = '';
+    otpCodeInput.focus();
+  });
+
+  otpForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    otpError.classList.remove('show');
+    const btn = document.getElementById('verifyOtpBtn');
+    btn.disabled = true; btn.textContent = 'Verifying…';
+    try {
+      const { data: res, error } = await sb.auth.verifyOtp({ email: pendingEmail, token: otpCodeInput.value.trim(), type: 'email' });
+      if (error) throw error;
+      const { data: profile } = await sb.from('profiles').select('role').eq('id', res.user.id).single();
+      if (profile.role === 'client') {
+        await SL.signOut();
+        fail(otpError, 'This email is registered as a client account. Please use a different email for your business.');
+        return;
+      }
+      if (profile.role === 'admin') { window.location.href = 'admin.html'; return; }
+
+      const { data: partner } = await sb.from('partners').select('company_name, status, logo_url').eq('id', res.user.id).single();
+      if (mode === 'register' && pendingLogo && !partner.logo_url) {
+        try {
+          const up = await SL.uploadPublicImage(res.user.id, 'logo', pendingLogo, 400);
+          await sb.from('partners').update({ logo_url: up.url }).eq('id', res.user.id);
+        } catch (logoErr) { /* logo can be added later from Profile */ }
+      }
+      const isNew = mode === 'register' && partner.status === 'pending';
+      await SL.showTransition(
+        isNew ? 'Welcome to the SynapseLens Family!' : 'Welcome back, ' + partner.company_name + '!',
+        isNew ? partner.company_name + ' is registered — our team will verify it shortly.' : '',
+        isNew ? 1800 : 1300);
+      window.location.href = 'partner-dashboard.html';
+    } catch (err) {
+      fail(otpError, SL.errMsg(err));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Verify & Continue';
+    }
+  });
+
+  document.getElementById('resendOtp').addEventListener('click', async () => {
+    if (!pendingEmail) return;
+    otpError.classList.remove('show');
+    try {
+      await sendCode();
+      otpSuccess.textContent = 'A new code has been sent.';
+      otpSuccess.hidden = false;
+    } catch (err) { fail(otpError, SL.errMsg(err)); }
+  });
+
+  document.getElementById('backToDetails').addEventListener('click', () => {
+    stepOtp.hidden = true;
+    stepDetails.hidden = false;
+  });
+</script>
+
+</body>
+</html>

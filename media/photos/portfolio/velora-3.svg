@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700">
+  <defs>
+    <linearGradient id="gv3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#211d18"/>
+      <stop offset="100%" stop-color="#0B0B0C"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="700" fill="url(#gv3)"/>
+  <circle cx="450" cy="330" r="70" fill="none" stroke="#C6A15B" stroke-width="2.5" opacity="0.5"/>
+  <path d="M450 280 L485 330 L450 380 L415 330 Z" fill="#C6A15B" opacity="0.5"/>
+  <text x="450" y="470" font-family="sans-serif" font-size="20" fill="#E8CD8A" text-anchor="middle" opacity="0.8">Sample work</text>
+  <text x="450" y="500" font-family="monospace" font-size="13" fill="#c9c4ba" text-anchor="middle">placeholder — replace with real portfolio photo</text>
+</svg>

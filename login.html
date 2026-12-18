@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="media/photos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="media/photos/favicon-64.png">
+<link rel="apple-touch-icon" href="media/photos/favicon-256.png">
+<title>Sign In — SynapseLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=40">
+<style>
+  .auth-wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:120px 24px 60px;
+  }
+  .auth-card{width:100%; max-width:420px; text-align:center;}
+  .auth-badge{
+    width:150px; height:150px; border-radius:50%; background:rgba(198,161,91,0.12);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 28px;
+  }
+  .auth-badge img{width:98px; height:auto;}
+  .auth-card h1{font-size:28px; font-weight:600; letter-spacing:-0.01em; margin-bottom:10px;}
+  .auth-card .auth-sub{font-size:14.5px; color:var(--graphite); margin-bottom:36px;}
+  .auth-card .auth-sub button{
+    color:var(--ink); font-weight:600; text-decoration:underline; background:none; border:none;
+    cursor:pointer; font-size:inherit; font-family:inherit;
+  }
+  .auth-form{text-align:left; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:#fff;}
+  .auth-form label{display:block; padding:16px 20px; border-bottom:1px solid var(--line); position:relative;}
+  .auth-form label:last-of-type{border-bottom:none;}
+  .auth-form .field-label{font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--warm-gray); display:block; margin-bottom:5px;}
+  .auth-form input{width:100%; border:none; font-family:inherit; font-size:15px; background:none; padding:0;}
+  .auth-form input:focus{outline:none;}
+  .auth-form .phone-input{border:none; background:none; padding:0;}
+  .auth-form .phone-prefix{background:none; border-right:1px solid var(--line); padding-right:10px;}
+  .auth-row{display:flex; justify-content:space-between; align-items:center; margin:20px 2px 28px; font-size:13.5px;}
+  .auth-remember{display:flex; align-items:center; gap:8px; color:var(--graphite); cursor:pointer;}
+  .auth-remember input{width:16px; height:16px; accent-color:var(--gold); cursor:pointer;}
+  .auth-forgot{color:var(--graphite); text-decoration:underline; background:none; border:none; cursor:pointer; font-size:inherit; font-family:inherit;}
+  .auth-forgot:hover{color:var(--ink);}
+  .auth-error{
+    color:#B3261E; font-size:13px; background:rgba(179,38,30,0.08); padding:11px 14px;
+    border-radius:10px; margin-bottom:18px; text-align:left; display:none;
+  }
+  .auth-error.show{display:block;}
+  .auth-success{
+    color:#1E6B44; font-size:13px; background:rgba(30,107,68,0.08); padding:11px 14px;
+    border-radius:10px; margin-bottom:18px; text-align:left;
+  }
+  .auth-submit{
+    width:100%; padding:15px; border-radius:100px; border:none; background:var(--ink); color:var(--paper);
+    font-size:15px; font-weight:600; cursor:pointer; transition:background .2s ease; font-family:inherit;
+  }
+  .auth-submit:hover{background:var(--gold); color:var(--ink);}
+  .auth-back{display:block; margin-top:28px; font-size:13.5px; color:var(--warm-gray);}
+  .auth-back:hover{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img class="aperture-mini" src="media/photos/synapselens-icon.png" alt="SynapseLens logo" width="38" height="28">
+    SynapseLens
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <a href="index.html" class="btn btn-ghost">Back to Site</a>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <div id="authPanel">
+      <div class="auth-badge"><img src="media/photos/synapselens-icon.png" alt=""></div>
+
+      <h1 id="authHeading">Sign in to your account</h1>
+      <p class="auth-sub" id="authSub">Or <button type="button" id="toggleMode">create a new account</button></p>
+
+      <p class="auth-error" id="authError"></p>
+
+      <form id="authForm">
+        <div class="auth-form">
+          <div id="registerOnlyFields" hidden>
+            <label>
+              <span class="field-label">Full Name</span>
+              <input type="text" name="name" placeholder="Your name">
+            </label>
+            <label>
+              <span class="field-label">Phone</span>
+              <div class="phone-input" style="display:flex; align-items:center;">
+                <span class="phone-prefix">+91</span>
+                <input type="tel" name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="98xxxxxxxx" style="margin-left:10px;">
+              </div>
+            </label>
+          </div>
+          <label>
+            <span class="field-label">Email</span>
+            <input type="email" name="email" required placeholder="you@email.com">
+          </label>
+          <label>
+            <span class="field-label">Password</span>
+            <input type="password" name="password" required minlength="6" autocomplete="current-password" placeholder="••••••••">
+          </label>
+        </div>
+
+        <div class="auth-row" id="rememberRow">
+          <span class="auth-remember" style="font-size:12.5px; color:var(--warm-gray);">You'll stay signed in on this device.</span>
+          <button type="button" class="auth-forgot" id="forgotBtn">Forgot your password?</button>
+        </div>
+
+        <div id="clientTermsSection" hidden style="margin:16px 0;">
+          <div style="max-height:160px; overflow-y:auto; border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:12.5px; color:var(--graphite); line-height:1.6; background:var(--paper); text-align:left;">
+            <strong>SynapseLens Client Terms (summary)</strong>
+            <ul style="margin:8px 0 0; padding-left:18px;">
+              <li>Bookings are paid in two parts: an <strong>advance</strong> to confirm your shoot, and a <strong>final payment</strong> once you approve your final album.</li>
+              <li>After your shoot, the company will upload preview images for you to choose your favorites from. Full-resolution downloads unlock once you've paid at least <strong>50%</strong> of the total quotation.</li>
+              <li>If you'd like corrections on your sample album, contact the company directly — only finished files are exchanged through the platform.</li>
+              <li>Your final payment is due once you approve the final album. If payment isn't completed within <strong>7 days</strong> of full delivery, SynapseLens may pursue recovery through formal/legal channels.</li>
+              <li>SynapseLens connects you with independent photography companies and is not itself the photography service provider.</li>
+            </ul>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:12px; font-size:13px; color:var(--graphite); text-align:left;">
+            <input type="checkbox" id="clientTermsCheckbox" style="margin-top:3px; accent-color:var(--gold);">
+            <span>I have read and agree to the SynapseLens Terms & Conditions.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="auth-submit" id="authSubmit">Sign In</button>
+      </form>
+
+      <!-- Registration OTP step -->
+      <form id="registerOtpForm" hidden>
+        <p class="auth-sub" id="registerOtpSub" style="margin-bottom:14px;">We've emailed a 6-digit code to your address.</p>
+        <div class="auth-form">
+          <label>
+            <span class="field-label">Verification Code</span>
+            <input type="text" id="registerOtpCode" maxlength="6" inputmode="numeric" placeholder="000000" required style="font-family:'JetBrains Mono'; font-size:22px; letter-spacing:0.3em; text-align:center;">
+          </label>
+        </div>
+        <button type="submit" class="auth-submit">Verify &amp; Create Account</button>
+      </form>
+      <p class="resend-row" id="registerOtpResendRow" hidden style="font-size:13px; color:var(--warm-gray); margin-top:14px; text-align:center;">
+        Didn't get it? <button type="button" id="registerOtpResendBtn" style="color:var(--ink); font-weight:600; text-decoration:underline; background:none; border:none; cursor:pointer; font-size:inherit; font-family:inherit;">Resend code</button>
+        · <button type="button" id="registerOtpBackBtn" style="color:var(--graphite); font-weight:500; text-decoration:underline; background:none; border:none; cursor:pointer; font-size:inherit; font-family:inherit;">Change email</button>
+      </p>
+
+      <a href="index.html" class="auth-back">← Back to homepage</a>
+    </div>
+
+    <div id="forgotPanel" hidden>
+      <div class="auth-badge"><img src="media/photos/synapselens-icon.png" alt=""></div>
+      <h1>Reset your password</h1>
+      <p class="auth-sub" id="forgotSub">Enter the email on your account and we'll send you a reset link.</p>
+
+      <p class="auth-error" id="forgotError"></p>
+      <p class="auth-success" id="forgotSuccess" hidden></p>
+
+      <form id="forgotEmailForm">
+        <div class="auth-form">
+          <label>
+            <span class="field-label">Email</span>
+            <input type="email" id="forgotEmail" required placeholder="you@email.com">
+          </label>
+        </div>
+        <button type="submit" class="auth-submit" id="forgotSendBtn">Send Verification Code</button>
+      </form>
+
+      <form id="forgotOtpForm" hidden>
+        <div class="auth-form">
+          <label>
+            <span class="field-label">Verification Code</span>
+            <input type="text" id="forgotOtpCode" maxlength="6" inputmode="numeric" placeholder="000000" required style="font-family:'JetBrains Mono'; font-size:22px; letter-spacing:0.3em; text-align:center;">
+          </label>
+        </div>
+        <button type="submit" class="auth-submit">Verify Code</button>
+      </form>
+      <p class="resend-row" id="forgotResendRow" hidden style="font-size:13px; color:var(--warm-gray); margin-top:14px;">
+        Didn't get it? <button type="button" id="forgotResendBtn" style="color:var(--ink); font-weight:600; text-decoration:underline; background:none; border:none; cursor:pointer; font-size:inherit; font-family:inherit;">Resend code</button>
+      </p>
+
+      <form id="forgotResetForm" hidden>
+        <div class="auth-form">
+          <label>
+            <span class="field-label">New Password</span>
+            <input type="password" id="newPassword" required minlength="8" placeholder="At least 8 characters, letters + numbers">
+          </label>
+          <label>
+            <span class="field-label">Confirm New Password</span>
+            <input type="password" id="confirmPassword" required minlength="8" placeholder="Re-enter new password">
+          </label>
+        </div>
+        <button type="submit" class="auth-submit">Save New Password</button>
+      </form>
+
+      <button type="button" class="auth-back" id="backToSignIn" style="background:none; border:none; cursor:pointer; width:100%;">← Back to sign in</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/config.js?v=40"></script>
+<script src="js/common.js?v=40"></script>
+<script>
+  const sb = SL.sb;
+  const params = new URLSearchParams(location.search);
+  let mode = params.get('mode') === 'register' ? 'register' : 'login';
+  const redirectParam = (function (r) {
+    // Only allow same-site relative pages (blocks javascript: and external URLs)
+    return (r && /^[a-z0-9_\-]+\.html([?#][^\s]*)?$/i.test(r)) ? r : null;
+  })(params.get('redirect'));
+
+  const heading = document.getElementById('authHeading');
+  const sub = document.getElementById('authSub');
+  const registerFields = document.getElementById('registerOnlyFields');
+  const rememberRow = document.getElementById('rememberRow');
+  const submitBtn = document.getElementById('authSubmit');
+  const errorBox = document.getElementById('authError');
+  const form = document.getElementById('authForm');
+  const otpForm = document.getElementById('registerOtpForm');
+  const otpResendRow = document.getElementById('registerOtpResendRow');
+
+  function showError(msg) { errorBox.textContent = msg; errorBox.classList.add('show'); }
+  function clearError() { errorBox.classList.remove('show'); }
+  function busy(btn, text) { btn.dataset.label = btn.dataset.label || btn.textContent; btn.disabled = !!text; btn.textContent = text || btn.dataset.label; }
+
+  async function goAfterLogin(user, title, subtitle) {
+    const { data: profile } = await sb.from('profiles').select('role, full_name').eq('id', user.id).maybeSingle();
+    const role = profile ? profile.role : 'client';
+    const dest = role === 'client' ? (redirectParam || 'dashboard.html') : SL.homeFor(role);
+    await SL.showTransition(title || ('Welcome back, ' + ((profile && profile.full_name) || '').split(' ')[0] + '!'), subtitle || '', 1300);
+    window.location.href = dest;
+  }
+
+  // Already logged in? Skip the form.
+  SL.getUser().then((u) => { if (u) goAfterLogin(u, 'Welcome back!'); });
+
+  function applyMode() {
+    form.hidden = false;
+    otpForm.hidden = true;
+    otpResendRow.hidden = true;
+    const isLogin = mode === 'login';
+    heading.textContent = isLogin ? 'Sign in to your account' : 'Create your account';
+    sub.innerHTML = isLogin
+      ? 'Or <button type="button" id="toggleMode">create a new account</button>'
+      : 'Already have an account? <button type="button" id="toggleMode">Sign in</button>';
+    registerFields.hidden = isLogin;
+    rememberRow.style.display = isLogin ? 'flex' : 'none';
+    document.getElementById('clientTermsSection').hidden = isLogin;
+    submitBtn.textContent = isLogin ? 'Sign In' : 'Create Account';
+    delete submitBtn.dataset.label;
+    form.querySelector('[name="name"]').required = !isLogin;
+    form.querySelector('[name="phone"]').required = !isLogin;
+    form.querySelector('[name="password"]').placeholder = isLogin ? '••••••••' : 'At least 8 characters, letters + numbers';
+    document.getElementById('toggleMode').addEventListener('click', () => {
+      mode = isLogin ? 'register' : 'login';
+      clearError();
+      applyMode();
+    });
+  }
+  applyMode();
+
+  let pendingEmail = null;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError();
+    const data = Object.fromEntries(new FormData(form));
+    const email = String(data.email || '').trim().toLowerCase();
+
+    if (mode === 'login') {
+      busy(submitBtn, 'Signing in…');
+      const { data: res, error } = await sb.auth.signInWithPassword({ email, password: data.password });
+      busy(submitBtn);
+      if (error) {
+        if (/not confirmed/i.test(error.message)) {
+          pendingEmail = email;
+          await sb.auth.resend({ type: 'signup', email }).catch(() => {});
+          showOtpStep(email);
+          showError('Please verify your email first — we just sent you a new 6-digit code.');
+          return;
+        }
+        showError(SL.errMsg(error));
+        return;
+      }
+      goAfterLogin(res.user);
+      return;
+    }
+
+    // Register
+    if (!document.getElementById('clientTermsCheckbox').checked) {
+      showError('Please agree to the Terms & Conditions to continue.');
+      return;
+    }
+    if (!/^[0-9]{10}$/.test(String(data.phone || ''))) { showError('Enter a valid 10-digit phone number.'); return; }
+    if (String(data.password).length < 8 || !/[a-z]/i.test(data.password) || !/[0-9]/.test(data.password)) {
+      showError('Password must be at least 8 characters and include letters and numbers.');
+      return;
+    }
+    busy(submitBtn, 'Sending code…');
+    const { data: res, error } = await sb.auth.signUp({
+      email,
+      password: data.password,
+      options: { data: { role: 'client', full_name: String(data.name || '').trim(), phone: data.phone } },
+    });
+    busy(submitBtn);
+    if (error) { showError(SL.errMsg(error)); return; }
+    // Supabase returns a user with no identities when the email is already registered.
+    if (res.user && Array.isArray(res.user.identities) && res.user.identities.length === 0) {
+      showError('An account with this email already exists — try signing in instead.');
+      return;
+    }
+    pendingEmail = email;
+    showOtpStep(email);
+  });
+
+  function showOtpStep(email) {
+    document.getElementById('registerOtpSub').textContent = "We've emailed a 6-digit code to " + email + '. It expires in 10 minutes.';
+    form.hidden = true;
+    otpForm.hidden = false;
+    otpResendRow.hidden = false;
+    const codeInput = document.getElementById('registerOtpCode');
+    codeInput.value = '';
+    codeInput.focus();
+  }
+
+  otpForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError();
+    const btn = otpForm.querySelector('button[type="submit"]');
+    busy(btn, 'Verifying…');
+    const token = document.getElementById('registerOtpCode').value.trim();
+    const { data: res, error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+    busy(btn);
+    if (error) { showError(SL.errMsg(error)); return; }
+    goAfterLogin(res.user, 'Welcome to SynapseLens!', "Let's find your perfect photographer.");
+  });
+
+  document.getElementById('registerOtpResendBtn').addEventListener('click', async () => {
+    if (!pendingEmail) return;
+    clearError();
+    const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail });
+    if (error) showError(SL.errMsg(error)); else showError('A new code has been sent.');
+  });
+
+  document.getElementById('registerOtpBackBtn').addEventListener('click', () => {
+    clearError();
+    otpForm.hidden = true;
+    otpResendRow.hidden = true;
+    form.hidden = false;
+  });
+
+  // ── Forgot password (Supabase recovery code) ──
+  const authPanel = document.getElementById('authPanel');
+  const forgotPanel = document.getElementById('forgotPanel');
+  const forgotSub = document.getElementById('forgotSub');
+  const forgotError = document.getElementById('forgotError');
+  const forgotSuccess = document.getElementById('forgotSuccess');
+  const forgotEmailForm = document.getElementById('forgotEmailForm');
+  const forgotOtpForm = document.getElementById('forgotOtpForm');
+  const forgotOtpCode = document.getElementById('forgotOtpCode');
+  const forgotResendRow = document.getElementById('forgotResendRow');
+  const forgotResetForm = document.getElementById('forgotResetForm');
+  const forgotSendBtn = document.getElementById('forgotSendBtn');
+  let forgotEmail = null;
+
+  function forgotErr(msg) { forgotError.textContent = msg; forgotError.classList.add('show'); }
+
+  document.getElementById('forgotBtn').addEventListener('click', () => {
+    authPanel.hidden = true;
+    forgotPanel.hidden = false;
+    forgotError.classList.remove('show');
+    forgotSuccess.hidden = true;
+    forgotEmailForm.hidden = false;
+    forgotOtpForm.hidden = true;
+    forgotResendRow.hidden = true;
+    forgotResetForm.hidden = true;
+    forgotSub.textContent = "Enter the email on your account and we'll send you a verification code.";
+  });
+  document.getElementById('backToSignIn').addEventListener('click', () => {
+    forgotPanel.hidden = true;
+    authPanel.hidden = false;
+  });
+
+  async function sendRecovery() {
+    const { error } = await sb.auth.resetPasswordForEmail(forgotEmail);
+    if (error) throw error;
+  }
+
+  forgotEmailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    forgotError.classList.remove('show');
+    forgotEmail = document.getElementById('forgotEmail').value.trim().toLowerCase();
+    busy(forgotSendBtn, 'Sending…');
+    try { await sendRecovery(); } catch (err) { busy(forgotSendBtn); forgotErr(SL.errMsg(err)); return; }
+    busy(forgotSendBtn);
+    forgotEmailForm.hidden = true;
+    forgotOtpForm.hidden = false;
+    forgotResendRow.hidden = false;
+    forgotOtpCode.value = '';
+    forgotOtpCode.focus();
+    // Same message whether or not the account exists (doesn't reveal who is registered).
+    forgotSub.textContent = 'If an account exists for ' + forgotEmail + ", you'll get a 6-digit code in a minute.";
+  });
+
+  document.getElementById('forgotResendBtn').addEventListener('click', async () => {
+    if (!forgotEmail) return;
+    forgotError.classList.remove('show');
+    try { await sendRecovery(); forgotSuccess.hidden = false; forgotSuccess.textContent = 'A new code has been sent.'; }
+    catch (err) { forgotErr(SL.errMsg(err)); }
+  });
+
+  forgotOtpForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    forgotError.classList.remove('show');
+    const { error } = await sb.auth.verifyOtp({ email: forgotEmail, token: forgotOtpCode.value.trim(), type: 'recovery' });
+    if (error) { forgotErr(SL.errMsg(error)); return; }
+    forgotOtpForm.hidden = true;
+    forgotResendRow.hidden = true;
+    forgotSuccess.hidden = false;
+    forgotSuccess.textContent = 'Code verified! Set your new password below.';
+    forgotResetForm.hidden = false;
+  });
+
+  forgotResetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    forgotError.classList.remove('show');
+    const newPass = document.getElementById('newPassword').value;
+    if (newPass !== document.getElementById('confirmPassword').value) { forgotErr("Passwords don't match."); return; }
+    const { data: res, error } = await sb.auth.updateUser({ password: newPass });
+    if (error) { forgotErr(SL.errMsg(error)); return; }
+    forgotResetForm.hidden = true;
+    forgotSuccess.textContent = 'Password updated! Signing you in…';
+    goAfterLogin(res.user, 'Password updated', '');
+  });
+</script>
+
+</body>
+</html>
