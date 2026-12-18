@@ -122,6 +122,21 @@
       });
     },
 
+    // UPI deep link (works in GPay, PhonePe, Paytm, BHIM and bank apps)
+    upiLink(upiId, name, amount, ref) {
+      // pa stays unencoded: some UPI apps reject "%40" in place of "@"
+      const pa = String(upiId).replace(/[^a-zA-Z0-9._@-]/g, '');
+      return 'upi://pay?pa=' + pa + '&pn=' + encodeURIComponent(name || 'SynapseLens') +
+        '&am=' + Number(amount).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(ref || 'SynapseLens');
+    },
+    // QR code as inline SVG (needs js/vendor/qrcode-1.4.4.js on the page)
+    qrSvg(text) {
+      if (typeof window.qrcode !== 'function') return '<div class="dash-empty">QR unavailable — use the UPI ID below.</div>';
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    },
     randomId() {
       return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
     },

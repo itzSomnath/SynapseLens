@@ -9,7 +9,7 @@
 <title>My Dashboard — SynapseLens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=42">
 </head>
 <body>
 
@@ -158,56 +158,38 @@
   <div class="modal" id="payModal" style="max-width:460px;">
     <button type="button" class="modal-close" id="payClose">&times;</button>
     <h3>Pay advance</h3>
-    <p class="modal-sub" id="payModalSub">Demo payment — no money is charged.</p>
-    <div class="pay-card" style="border:none; padding:0; box-shadow:none;">
-      <span class="demo-tag">DEMO MODE — no money is charged yet</span>
-
-      <div class="pay-tabs">
-        <button type="button" class="pay-tab active" data-pay-tab="card">💳 Card</button>
-        <button type="button" class="pay-tab" data-pay-tab="netbanking">🏦 Net Banking</button>
-        <button type="button" class="pay-tab" data-pay-tab="upi">📱 UPI / QR</button>
+    <p class="modal-sub" id="payModalSub"></p>
+    <div id="payLoading" class="dash-empty" style="padding:30px 0;">Loading payment details…</div>
+    <div id="payUnavailable" class="dash-empty" style="display:none; padding:20px 0;">
+      Online payment is being set up. Please <a href="contact.html" style="text-decoration:underline;">contact support</a> to pay for this booking.
+    </div>
+    <div id="payPending" style="display:none; text-align:center; padding:18px 0;">
+      <div style="font-size:34px;">⏳</div>
+      <p style="font-weight:600; margin:8px 0 4px;">Your payment is being verified</p>
+      <p style="font-size:13px; color:var(--warm-gray);">We'll email you as soon as it's confirmed — usually within a few hours.</p>
+    </div>
+    <div id="payBody" style="display:none;">
+      <div id="payRejected" class="upi-rejected" style="display:none;"></div>
+      <div class="upi-amount">₹<span id="payAmount">0</span></div>
+      <div class="upi-qr" id="payQr" aria-label="UPI QR code"></div>
+      <div class="upi-to">
+        Pay to <strong id="payUpiName">SynapseLens</strong><br>
+        <span id="payUpiId"></span>
+        <button type="button" class="upi-copy" id="payCopyUpi">Copy</button>
       </div>
-
+      <a class="btn-cta-primary full upi-app-btn" id="payUpiLink" href="#">Open UPI app to pay</a>
+      <ol class="upi-steps">
+        <li>Scan the QR with GPay, PhonePe, Paytm or any bank app (or tap the button on your phone).</li>
+        <li>Pay the exact amount. Reference: <strong id="payRef"></strong></li>
+        <li>Copy the 12-digit <strong>UTR / UPI Ref. No.</strong> from the payment details in your app and enter it below.</li>
+      </ol>
       <form id="payForm">
-        <div class="pay-tab-panel active" id="payPanel-card">
-          <label>Cardholder Name<input type="text" id="payName" placeholder="Name on card"></label>
-          <label>Card Number<input type="text" id="payCardNumber" maxlength="19" placeholder="4111 1111 1111 1111"></label>
-          <div class="pay-row">
-            <label>Expiry<input type="text" id="payExpiry" placeholder="MM/YY" maxlength="5"></label>
-            <label>CVV<input type="text" id="payCvv" placeholder="123" maxlength="3"></label>
-          </div>
-        </div>
-
-        <div class="pay-tab-panel" id="payPanel-netbanking">
-          <label>Select Your Bank
-            <select id="payBank" style="width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit; background:var(--paper); margin-top:6px;">
-              <option value="">Choose a bank…</option>
-              <option>State Bank of India</option>
-              <option>HDFC Bank</option>
-              <option>ICICI Bank</option>
-              <option>Axis Bank</option>
-              <option>Kotak Mahindra Bank</option>
-              <option>Punjab National Bank</option>
-              <option>Bank of Baroda</option>
-              <option>Other</option>
-            </select>
-          </label>
-          <p style="font-size:12.5px; color:var(--warm-gray); margin-top:10px;">You'll be redirected to your bank's secure login to complete payment.</p>
-        </div>
-
-        <div class="pay-tab-panel" id="payPanel-upi">
-          <div style="text-align:center; padding:16px 0 10px;">
-            <div class="qr-placeholder" aria-hidden="true">
-              <div class="qr-pattern"></div>
-            </div>
-            <p style="font-size:12.5px; color:var(--warm-gray); margin-top:10px;">Scan with any UPI app (GPay, PhonePe, Paytm)</p>
-          </div>
-          <div style="text-align:center; font-size:12px; color:var(--warm-gray); margin:12px 0;">— or enter UPI ID —</div>
-          <label>UPI ID<input type="text" id="payUpiId" placeholder="yourname@upi"></label>
-        </div>
-
-        <button type="submit" class="btn-cta-primary full">Pay ₹<span id="payAmount">0</span> Now</button>
+        <label>UTR / UPI transaction ID
+          <input type="text" id="payUtr" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="12-digit number, e.g. 412345678901" required>
+        </label>
+        <button type="submit" class="btn-cta-primary full">I've paid — submit for verification</button>
       </form>
+      <p class="upi-safe">🔒 Money goes to SynapseLens and is released to the studio step by step as your photos are delivered.</p>
     </div>
   </div>
 </div>
@@ -295,8 +277,9 @@
 </div>
 
 <script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/vendor/qrcode-1.4.4.js"></script>
 <script src="js/config.js?v=40"></script>
-<script src="js/common.js?v=41"></script>
+<script src="js/common.js?v=43"></script>
 <script>
   const esc = SL.escapeHtml;
   const sb = SL.sb;
@@ -370,7 +353,7 @@
   // ── Data ──
   async function loadQuotes() {
     const { data, error } = await sb.from('quotes')
-      .select('*, partners(id, company_name, slug, city, price_from), payments(amount, stage, created_at), quote_files(id, stage, name, path, preview_path)')
+      .select('*, partners(id, company_name, slug, city, price_from), payments(amount, stage, created_at), quote_files(id, stage, name, path, preview_path), payment_submissions(stage, status, created_at)')
       .order('created_at', { ascending: true });
     if (error) throw error;
     quotes = (data || []).map(q => ({ ...q, company: q.partners ? q.partners.company_name : 'Studio' }));
@@ -382,6 +365,8 @@
     }
   }
   function getQuote(id) { return quotes.find(q => q.id === id); }
+  function isVerifying(q, stage) { return (q.payment_submissions || []).some(x => x.stage === stage && x.status === 'pending'); }
+  const VERIFYING = '<span class="status-pill status-progress">⏳ Payment being verified</span>';
   function paidTotal(q) { return (q.payments || []).reduce((s, p) => s + Number(p.amount || 0), 0); }
 
   // ── Render requests table ──
@@ -406,6 +391,7 @@
 
   function quoteActionButton(r) {
     if (r.status === 'Quoted') {
+      if (isVerifying(r, 'advance')) return VERIFYING;
       return `<div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="dash-btn" data-pay-id="${esc(r.id)}">Pay ${money(r.advance_amount)} Advance</button>
         <button class="dash-btn" data-decline-id="${esc(r.id)}" style="border-color:var(--line); color:var(--warm-gray);">Decline</button>
@@ -520,7 +506,7 @@
           <div style="font-weight:600; margin-bottom:4px;">${esc(q.company)}</div>
           <div style="color:var(--warm-gray); font-size:13px; margin-bottom:4px;">Event date: ${esc(q.event_date || '—')}</div>
           <div style="color:var(--warm-gray); font-size:12px; margin-bottom:16px;">Total quotation: ${money(q.quotation_amount)} · Advance required: ${esc(q.advance_percent)}%</div>
-          <button class="dash-btn" data-pay-id="${esc(q.id)}">Pay ${money(q.advance_amount)} Advance</button>
+          ${isVerifying(q, 'advance') ? VERIFYING : `<button class="dash-btn" data-pay-id="${esc(q.id)}">Pay ${money(q.advance_amount)} Advance</button>`}
         </div>`).join('');
       bindRowActions(pendingEl);
     }
@@ -531,7 +517,7 @@
     } else {
       historyEl.innerHTML = `<div class="table-wrap"><table class="dash-table">
           <thead><tr><th>Company</th><th>Stage</th><th>Amount</th><th>Date</th></tr></thead>
-          <tbody>${history.map(h => `<tr><td>${esc(h.partners ? h.partners.company_name : 'Studio')}</td><td>${h.stage === 'final' ? 'Final balance' : 'Advance'}${h.is_demo ? ' <span style="font-size:11px; color:var(--warm-gray);">(demo)</span>' : ''}</td><td>${money(h.amount)}</td><td>${new Date(h.created_at).toLocaleDateString('en-IN')}</td></tr>`).join('')}</tbody>
+          <tbody>${history.map(h => `<tr><td>${esc(h.partners ? h.partners.company_name : 'Studio')}</td><td>${h.stage === 'final' ? 'Final balance' : 'Advance'}${h.is_demo ? ' <span style="font-size:11px; color:var(--warm-gray);">(test)</span>' : ' <span style="font-size:11px; color:#1E6B44;">✓ UPI</span>'}</td><td>${money(h.amount)}</td><td>${new Date(h.created_at).toLocaleDateString('en-IN')}</td></tr>`).join('')}</tbody>
         </table></div>`;
     }
 
@@ -548,56 +534,65 @@
     }
   }
 
-  // ── Payment modal (demo until Razorpay is connected) ──
+  // ── Payment modal: UPI QR → client enters UTR → SynapseLens verifies ──
   const payOverlay = document.getElementById('payOverlay');
   const payForm = document.getElementById('payForm');
   let payingId = null;
   let payingType = 'advance';
+  const show = (id, on) => { document.getElementById(id).style.display = on ? '' : 'none'; };
 
-  function openPayModal(id, type) {
+  async function openPayModal(id, type) {
     const quote = getQuote(id);
     if (!quote) return;
     payingId = id;
     payingType = type || 'advance';
-    const amount = payingType === 'final'
-      ? Math.max(0, Number(quote.quotation_amount) - paidTotal(quote))
-      : Number(quote.advance_amount);
-    document.getElementById('payModalSub').textContent = (payingType === 'final'
-      ? 'Paying the remaining balance for ' + quote.company
-      : 'Paying the ' + quote.advance_percent + '% advance for ' + quote.company + ' (total ' + money(quote.quotation_amount) + ')') +
-      '. Demo payment — no money is charged.';
-    document.getElementById('payAmount').textContent = amount.toLocaleString('en-IN');
-    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.pay-tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelector('.pay-tab[data-pay-tab="card"]').classList.add('active');
-    document.getElementById('payPanel-card').classList.add('active');
+    document.getElementById('payModal').querySelector('h3').textContent = payingType === 'final' ? 'Pay final balance' : 'Pay advance';
+    document.getElementById('payModalSub').textContent = payingType === 'final'
+      ? 'Remaining balance for ' + quote.company
+      : quote.advance_percent + '% advance to confirm ' + quote.company + ' (total ' + money(quote.quotation_amount) + ')';
+    ['payBody', 'payUnavailable', 'payPending'].forEach(x => show(x, false));
+    show('payLoading', true);
     payOverlay.classList.add('open');
+
+    const { data: req, error } = await sb.rpc('get_payment_request', { p_quote: id, p_stage: payingType });
+    show('payLoading', false);
+    if (error) { closePayModal(); alert(SL.errMsg(error)); return; }
+    if (req.pending) { show('payPending', true); return; }
+    if (!req.upi_id) { show('payUnavailable', true); return; }
+
+    const link = SL.upiLink(req.upi_id, req.upi_name, req.amount, req.reference);
+    document.getElementById('payAmount').textContent = Number(req.amount).toLocaleString('en-IN');
+    document.getElementById('payUpiName').textContent = req.upi_name;
+    document.getElementById('payUpiId').textContent = req.upi_id;
+    document.getElementById('payRef').textContent = req.reference;
+    document.getElementById('payQr').innerHTML = SL.qrSvg(link);
+    document.getElementById('payUpiLink').href = link;
+    document.getElementById('payUpiLink').style.display = /Android|iPhone|iPad/i.test(navigator.userAgent) ? '' : 'none';
+    const rej = document.getElementById('payRejected');
+    rej.style.display = req.rejected_reason ? '' : 'none';
+    rej.textContent = req.rejected_reason ? 'Your last payment could not be verified: ' + req.rejected_reason + '. Please check and submit the correct UTR.' : '';
+    show('payBody', true);
   }
   function closePayModal() { payOverlay.classList.remove('open'); payForm.reset(); payingId = null; }
   document.getElementById('payClose').addEventListener('click', closePayModal);
   payOverlay.addEventListener('click', (e) => { if (e.target === payOverlay) closePayModal(); });
-
-  document.querySelectorAll('.pay-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.pay-tab-panel').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      document.getElementById('payPanel-' + tab.dataset.payTab).classList.add('active');
-    });
+  document.getElementById('payCopyUpi').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(document.getElementById('payUpiId').textContent); e.target.textContent = 'Copied ✓'; }
+    catch (_) { e.target.textContent = 'Copy failed'; }
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1800);
   });
 
   payForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const activeTab = document.querySelector('.pay-tab.active').dataset.payTab;
-    if (activeTab === 'card' && !document.getElementById('payCardNumber').value.trim()) { alert('Please enter a card number (any test digits work in this demo).'); return; }
-    if (activeTab === 'netbanking' && !document.getElementById('payBank').value) { alert('Please select your bank.'); return; }
-    if (activeTab === 'upi' && !document.getElementById('payUpiId').value.trim()) { alert('Please enter a UPI ID.'); return; }
+    const utr = document.getElementById('payUtr').value.replace(/\s/g, '');
+    if (!/^[0-9]{12}$/.test(utr)) { alert('Please enter the 12-digit UTR / UPI reference number from your payment app.'); return; }
     const btn = payForm.querySelector('button[type="submit"]');
     btn.disabled = true;
-    const { error } = await sb.rpc('record_payment', { p_quote: payingId, p_stage: payingType, p_method: activeTab });
+    const { error } = await sb.rpc('submit_upi_payment', { p_quote: payingId, p_stage: payingType, p_utr: utr });
     btn.disabled = false;
     if (error) { alert(SL.errMsg(error)); return; }
-    closePayModal();
+    ['payBody'].forEach(x => show(x, false));
+    show('payPending', true);
     closeDeliveryModal();
     await refreshAll();
   });
@@ -688,7 +683,8 @@
       case 'Approved':
         html = p('You approved the final album! Pay the remaining balance to complete your booking.') + lockNote +
           await thumbGrid(quote, 'final', canDownload) +
-          `<button type="button" class="dash-btn" id="payFinalBtn" style="margin-top:14px;">Pay ${money(finalAmount)} Final Amount</button>`;
+          (isVerifying(quote, 'final') ? '<div style="margin-top:14px;">' + VERIFYING + '</div>'
+            : `<button type="button" class="dash-btn" id="payFinalBtn" style="margin-top:14px;">Pay ${money(finalAmount)} Final Amount</button>`);
         break;
       case 'Completed':
         html = `<p style="font-size:14px; color:#1E6B44; margin-bottom:10px;">✓ Booking complete — your full-resolution photos are ready.</p>` + await thumbGrid(quote, 'final', true);

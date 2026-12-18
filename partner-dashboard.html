@@ -9,7 +9,7 @@
 <title>Partner Dashboard — SynapseLens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=42">
 <style>
   .revenue-hero{
     background:linear-gradient(135deg, var(--ink), #201c17); border-radius:20px; padding:32px;
@@ -147,7 +147,10 @@
         <div class="figure gold"><div class="num" id="revNet">₹0</div><div class="lbl">Net payout to you</div></div>
       </div>
       <p class="commission-note">SynapseLens takes a 10% commission on each payment stage (advance and final balance).</p>
-      <div class="dash-section-title">Transaction history</div>
+      <div class="dash-section-title">Payouts from SynapseLens</div>
+      <div class="dash-stats" id="payoutSummary" style="margin-bottom:14px;"></div>
+      <div id="payoutTableWrap"></div>
+      <div class="dash-section-title">Client payments</div>
       <div id="revenueTableWrap"></div>
       <div class="dash-section-title">Client Reviews</div>
       <div id="partnerReviewsWrap"></div>
@@ -196,6 +199,16 @@
             <label>
               Advance Required (%)
               <input type="number" id="editAdvancePercent" min="1" max="100" required>
+            </label>
+          </div>
+          <div class="partner-form-grid" style="background:var(--paper); padding:14px; border-radius:12px;">
+            <label>
+              Payout UPI ID <span style="font-weight:400; color:var(--warm-gray);">(where SynapseLens sends your earnings)</span>
+              <input type="text" id="editUpiId" placeholder="e.g. studioname@okaxis" autocomplete="off">
+            </label>
+            <label>
+              Name on UPI account
+              <input type="text" id="editUpiName" placeholder="As shown in your UPI app">
             </label>
           </div>
           <label>
@@ -259,7 +272,7 @@
 
 <script src="js/vendor/supabase-2.120.1.js"></script>
 <script src="js/config.js?v=40"></script>
-<script src="js/common.js?v=41"></script>
+<script src="js/common.js?v=43"></script>
 <script>
   const esc = SL.escapeHtml;
   const sb = SL.sb;
@@ -284,11 +297,12 @@
   })();
 
   async function loadPartner() {
-    const [{ data: p }, { data: c }] = await Promise.all([
+    const [{ data: p }, { data: c }, { data: u }] = await Promise.all([
       sb.from('partners').select('*').eq('id', me.id).single(),
       sb.from('partner_contacts').select('*').eq('partner_id', me.id).single(),
+      sb.from('partner_payout_info').select('upi_id, upi_name').eq('partner_id', me.id).maybeSingle(),
     ]);
-    partner = p; contact = c || { owner_name: '', phone: '' };
+    partner = p; contact = c || { owner_name: '', phone: '' }; payoutInfo = u || null;
   }
 
   function syncSidebarHeader() {
@@ -302,7 +316,11 @@
     document.getElementById('inlinePortfolioLink').href = portUrl;
 
     const banner = document.getElementById('verifyBanner');
-    if (partner.status === 'approved') {
+    if (partner.status === 'approved' && !payoutInfo) {
+      banner.hidden = false;
+      banner.className = 'save-banner';
+      banner.innerHTML = '<strong>Add your UPI ID</strong> in Profile so SynapseLens can send your earnings.';
+    } else if (partner.status === 'approved') {
       banner.hidden = true;
     } else {
       banner.hidden = false;
@@ -313,7 +331,10 @@
     }
   }
 
+  let payoutInfo = null;
   function populateProfileForm() {
+    document.getElementById('editUpiId').value = payoutInfo ? payoutInfo.upi_id : '';
+    document.getElementById('editUpiName').value = payoutInfo ? payoutInfo.upi_name : '';
     document.getElementById('editCompanyName').value = partner.company_name || '';
     document.getElementById('editOwnerName').value = contact.owner_name || '';
     document.getElementById('editCity').value = partner.city || '';
@@ -432,10 +453,11 @@
   }
 
   async function refreshAll() {
-    const [{ data: q, error }, { data: payments }, { data: reviews }] = await Promise.all([
+    const [{ data: q, error }, { data: payments }, { data: reviews }, { data: payouts }] = await Promise.all([
       sb.from('quotes').select('*, quote_contacts(name, phone), quote_files(id, stage, name, path, preview_path)').eq('partner_id', me.id).order('created_at'),
       sb.from('payments').select('*').eq('partner_id', me.id).order('created_at', { ascending: false }),
       sb.from('reviews').select('rating, comment, client_name, created_at').eq('partner_id', me.id).order('created_at', { ascending: false }),
+      sb.from('payouts').select('amount, utr, created_at').eq('partner_id', me.id).order('created_at', { ascending: false }),
     ]);
     if (error) { document.getElementById('overviewRequests').innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
     quotes = q || [];
@@ -452,8 +474,16 @@
     const pct = Number(partner.commission_percent);
     document.querySelector('#panel-revenue .figure:nth-child(2) .lbl').textContent = 'Platform commission (' + pct + '%)';
     document.querySelector('#panel-revenue .commission-note').textContent =
-      'SynapseLens takes a ' + pct + '% commission on each payment stage (advance and final balance).' +
-      ((payments || []).some(p => p.is_demo) ? ' Payments marked "demo" were recorded in demo mode (no money moved).' : '');
+      'Clients pay SynapseLens. We keep ' + pct + '% commission and send your share to your UPI — the advance share after the shoot, the final share once the booking is complete.' +
+      ((payments || []).some(p => p.is_demo) ? ' Rows marked "test" were made during testing (no money moved).' : '');
+    const received = (payouts || []).reduce((s, p) => s + p.amount, 0);
+    const realNet = (payments || []).filter(p => !p.is_demo).reduce((s, p) => s + p.amount - p.commission, 0);
+    document.getElementById('payoutSummary').innerHTML =
+      `<div class="dash-stat-card"><div class="num" style="font-size:24px;">${money(received)}</div><div class="lbl">Received in your UPI</div></div>
+       <div class="dash-stat-card"><div class="num" style="font-size:24px;">${money(Math.max(realNet - received, 0))}</div><div class="lbl">Still to receive</div></div>`;
+    document.getElementById('payoutTableWrap').innerHTML = !(payouts || []).length ? '<div class="dash-empty">No payouts yet.</div>' :
+      `<div class="table-wrap"><table class="dash-table"><thead><tr><th>Date</th><th>Amount</th><th>UTR</th></tr></thead>
+        <tbody>${payouts.map(p => `<tr><td>${new Date(p.created_at).toLocaleDateString('en-IN')}</td><td>${money(p.amount)}</td><td class="mono">${esc(p.utr)}</td></tr>`).join('')}</tbody></table></div>`;
 
     renderRequestsTable(quotes.slice(-3).reverse(), 'overviewRequests');
     renderRequestsTable(quotes.slice().reverse(), 'requestsTableWrap');
@@ -465,7 +495,7 @@
         <thead><tr><th>Date</th><th>Stage</th><th>Gross Amount</th><th>Commission</th><th>Net</th></tr></thead>
         <tbody>${payments.map(p => `<tr>
           <td>${new Date(p.created_at).toLocaleDateString('en-IN')}</td>
-          <td>${p.stage === 'final' ? 'Final' : 'Advance'}${p.is_demo ? ' <span style="font-size:11px; color:var(--warm-gray);">(demo)</span>' : ''}</td>
+          <td>${p.stage === 'final' ? 'Final' : 'Advance'}${p.is_demo ? ' <span style="font-size:11px; color:var(--warm-gray);">(test)</span>' : ''}</td>
           <td>${money(p.amount)}</td><td>${money(p.commission)}</td><td>${money(p.amount - p.commission)}</td></tr>`).join('')}</tbody>
       </table></div>`;
 
@@ -540,6 +570,14 @@
         phone: document.getElementById('editPhone').value.trim(),
       }).eq('partner_id', me.id);
       if (cErr) throw cErr;
+      const upiId = document.getElementById('editUpiId').value.trim();
+      if (upiId) {
+        if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,64}$/.test(upiId)) throw new Error('UPI ID looks wrong — it should look like name@bank');
+        const { error: uErr } = await sb.from('partner_payout_info').upsert({
+          partner_id: me.id, upi_id: upiId, upi_name: document.getElementById('editUpiName').value.trim(), updated_at: new Date().toISOString(),
+        });
+        if (uErr) throw uErr;
+      }
       await sb.auth.updateUser({ data: { company_name: changes.company_name } }).catch(() => {});
       await loadPartner();
       syncSidebarHeader();

@@ -9,7 +9,7 @@
 <title>Admin — SynapseLens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=42">
 <style>
   .admin-filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
   .admin-filters button{padding:8px 16px; border-radius:100px; border:1px solid var(--line); background:#fff; font-family:inherit; font-size:13px; cursor:pointer;}
@@ -54,6 +54,8 @@
     <div class="dash-nav-label">Menu</div>
     <div class="dash-nav" id="dashNav">
       <button type="button" data-panel="studios" class="active">Studios <span id="pendingCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
+      <button type="button" data-panel="payments">Payments to verify <span id="payCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
+      <button type="button" data-panel="payouts">Pay Studios <span id="payoutCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
       <button type="button" data-panel="bookings">Bookings</button>
       <button type="button" data-panel="revenue">Revenue</button>
       <button type="button" data-panel="messages">Support Messages <span id="msgCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
@@ -70,6 +72,18 @@
         <button type="button" data-status="suspended">Suspended</button>
       </div>
       <div id="studioList"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-payments">
+      <h1>Payments to verify</h1>
+      <p class="dash-sub">Clients paid to your UPI and sent their UTR. Open your bank / UPI app, find the same amount and UTR, then confirm. Confirming moves the booking forward and emails everyone.</p>
+      <div id="payList"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-payouts">
+      <h1>Pay Studios</h1>
+      <p class="dash-sub">The studio's share (after commission) is released step by step: the advance share once the shoot is done, the final share once the booking is complete. Scan the studio's QR, pay, then enter your UTR.</p>
+      <div id="payoutList"></div>
     </section>
 
     <section class="dash-panel" id="panel-bookings">
@@ -94,8 +108,9 @@
 </div>
 
 <script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/vendor/qrcode-1.4.4.js"></script>
 <script src="js/config.js?v=40"></script>
-<script src="js/common.js?v=41"></script>
+<script src="js/common.js?v=43"></script>
 <script>
   const esc = SL.escapeHtml;
   const sb = SL.sb;
@@ -108,6 +123,8 @@
     if (!me) return;
     document.getElementById('adminEmail').textContent = me.email;
     loadStudios();
+    loadPayments();
+    loadPayouts();
     loadBookings();
     loadRevenue();
     loadMessages();
@@ -120,8 +137,20 @@
     btn.classList.add('active');
     document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
   }));
+  function openPanel(name) {
+    const btn = document.querySelector('#dashNav button[data-panel="' + name + '"]');
+    if (btn) btn.click();
+  }
+  if (location.hash.length > 1) openPanel(location.hash.slice(1));
+
   document.querySelectorAll('#studioFilters button').forEach(btn => btn.addEventListener('click', () => {
-    document.querySelectorAll('#studioFilters button').forEach(b => b.classList.remove('active'));
+    function openPanel(name) {
+    const btn = document.querySelector('#dashNav button[data-panel="' + name + '"]');
+    if (btn) btn.click();
+  }
+  if (location.hash.length > 1) openPanel(location.hash.slice(1));
+
+  document.querySelectorAll('#studioFilters button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     studioFilter = btn.dataset.status;
     loadStudios();
@@ -170,6 +199,111 @@
       const { error: err } = await sb.rpc('admin_set_partner_status', { p_partner: btn.dataset.set, p_status: to, p_commission: commission });
       if (err) { btn.disabled = false; alert(SL.errMsg(err)); return; }
       loadStudios();
+    }));
+  }
+
+  // ── Client payments waiting for verification ──
+  async function loadPayments() {
+    const el = document.getElementById('payList');
+    const { data, error } = await sb.from('payment_submissions')
+      .select('id, stage, amount, utr, status, reject_reason, created_at, reviewed_at, quote_id, partners(company_name), profiles!payment_submissions_client_id_fkey(full_name, email)')
+      .order('created_at', { ascending: false }).limit(200);
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    const pending = data.filter(x => x.status === 'pending');
+    document.getElementById('payCount').textContent = pending.length || '';
+    const done = data.filter(x => x.status !== 'pending').slice(0, 30);
+    const card = (x) => `<div class="msg-card">
+      <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+        <strong style="font-size:20px;">${money(x.amount)}</strong>
+        <span style="font-size:12px; color:var(--warm-gray);">${new Date(x.created_at).toLocaleString('en-IN')}</span>
+      </div>
+      <div style="font-size:14px; margin-bottom:4px;">UTR: <strong class="mono" style="letter-spacing:0.5px;">${esc(x.utr)}</strong></div>
+      <div style="font-size:13px; color:var(--graphite); margin-bottom:10px;">
+        ${x.stage === 'advance' ? 'Advance' : 'Final payment'} · ${esc(x.partners ? x.partners.company_name : '')} ·
+        ${esc(x.profiles ? x.profiles.full_name : '')} (${esc(x.profiles ? x.profiles.email : '')})
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="dash-btn" data-confirm="${esc(x.id)}">✓ Money received — confirm</button>
+        <button class="dash-btn" data-reject="${esc(x.id)}" style="border-color:var(--line); color:#9C241D;">✕ Not received — reject</button>
+      </div>
+    </div>`;
+    el.innerHTML = (pending.length ? pending.map(card).join('') : '<div class="dash-empty">Nothing to verify right now. 🎉</div>') +
+      (done.length ? `<h3 style="margin:28px 0 10px; font-size:15px;">Recently handled</h3><div class="table-wrap"><table class="dash-table">
+        <thead><tr><th>Date</th><th>Amount</th><th>UTR</th><th>Studio</th><th>Result</th></tr></thead>
+        <tbody>${done.map(x => `<tr><td>${new Date(x.created_at).toLocaleDateString('en-IN')}</td><td>${money(x.amount)}</td><td class="mono">${esc(x.utr)}</td>
+          <td>${esc(x.partners ? x.partners.company_name : '')}</td>
+          <td>${x.status === 'confirmed' ? '<span style="color:#1E6B44;">✓ Confirmed</span>' : '<span style="color:#9C241D;">✕ Rejected</span> <span style="font-size:11.5px; color:var(--warm-gray);">' + esc(x.reject_reason) + '</span>'}</td></tr>`).join('')}</tbody></table></div>` : '');
+    el.querySelectorAll('[data-confirm]').forEach(btn => btn.addEventListener('click', async () => {
+      const x = data.find(r => r.id === btn.dataset.confirm);
+      if (!confirm('Confirm that ' + money(x.amount) + ' with UTR ' + x.utr + ' arrived in your account?')) return;
+      btn.disabled = true;
+      const { error } = await sb.rpc('admin_review_payment', { p_submission: x.id, p_approve: true, p_reason: '' });
+      if (error) { btn.disabled = false; alert(SL.errMsg(error)); return; }
+      loadPayments(); loadPayouts(); loadBookings(); loadRevenue();
+    }));
+    el.querySelectorAll('[data-reject]').forEach(btn => btn.addEventListener('click', async () => {
+      const reason = prompt('Why can\'t you verify it? The client will see this.', 'No payment with this UTR / amount found in our account');
+      if (!reason) return;
+      btn.disabled = true;
+      const { error } = await sb.rpc('admin_review_payment', { p_submission: btn.dataset.reject, p_approve: false, p_reason: reason });
+      if (error) { btn.disabled = false; alert(SL.errMsg(error)); return; }
+      loadPayments();
+    }));
+  }
+
+  // ── Studio payouts ──
+  const RANK = ['Requested','Quoted','Paid','ShootDone','RawUploaded','SelectionSubmitted','SampleAlbumReady','FinalAlbumReady','Approved','Completed'];
+  async function loadPayouts() {
+    const el = document.getElementById('payoutList');
+    const [{ data: qs, error }, { data: infos }] = await Promise.all([
+      sb.from('quotes').select('id, status, event_date, partner_id, partners(company_name, commission_percent, partner_contacts(owner_name, phone)), payments(stage, amount, commission, is_demo), payouts(amount, utr, created_at)')
+        .in('status', RANK.slice(2)).order('event_date', { ascending: true }),
+      sb.from('partner_payout_info').select('partner_id, upi_id, upi_name'),
+    ]);
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    const upi = Object.fromEntries((infos || []).map(i => [i.partner_id, i]));
+    const rows = (qs || []).map(q => {
+      const real = (q.payments || []).filter(p => !p.is_demo);
+      const net = (st) => real.filter(p => p.stage === st).reduce((s, p) => s + p.amount - p.commission, 0);
+      const releasable = (RANK.indexOf(q.status) >= RANK.indexOf('ShootDone') ? net('advance') : 0) + (q.status === 'Completed' ? net('final') : 0);
+      const paidOut = (q.payouts || []).reduce((s, p) => s + p.amount, 0);
+      const onHold = net('advance') + net('final') - releasable;
+      return { q, due: releasable - paidOut, paidOut, onHold };
+    }).filter(r => r.due > 0 || r.onHold > 0 || r.paidOut > 0);
+    const dueRows = rows.filter(r => r.due > 0);
+    document.getElementById('payoutCount').textContent = dueRows.length || '';
+    if (!rows.length) { el.innerHTML = '<div class="dash-empty">No studio payouts yet. They appear here once client payments are confirmed.</div>'; return; }
+    el.innerHTML = dueRows.map(({ q, due }) => {
+      const info = upi[q.partner_id];
+      const pc = q.partners && q.partners.partner_contacts;
+      const ref = 'SL' + q.id.replace(/-/g, '').slice(0, 8).toUpperCase() + 'P';
+      return `<div class="msg-card" style="display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start;">
+        ${info ? `<div class="payout-qr">${SL.qrSvg(SL.upiLink(info.upi_id, info.upi_name || q.partners.company_name, due, ref))}</div>` : ''}
+        <div style="flex:1; min-width:220px;">
+          <strong style="font-size:20px;">${money(due)}</strong> <span style="font-size:13px; color:var(--warm-gray);">to ${esc(q.partners.company_name)}</span>
+          <div style="font-size:13px; color:var(--graphite); margin:6px 0 10px; line-height:1.6;">
+            Event ${esc(q.event_date || '—')} · ${esc(q.status)}<br>
+            ${pc ? esc(pc.owner_name) + ' · +91 ' + esc(pc.phone) + '<br>' : ''}
+            ${info ? 'UPI: <strong>' + esc(info.upi_id) + '</strong>' : '<span style="color:#9C241D;">⚠ Studio has not added a UPI ID yet — ask them to add it in Partner Dashboard → Profile.</span>'}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" inputmode="numeric" maxlength="14" placeholder="Your 12-digit UTR" data-utr-for="${esc(q.id)}" style="padding:9px 12px; border-radius:10px; border:1px solid var(--line); font-family:inherit; width:190px;">
+            <button class="dash-btn" data-payout="${esc(q.id)}" data-amount="${due}">Mark ${money(due)} as paid</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') + (dueRows.length ? '' : '<div class="dash-empty">Nothing to pay right now.</div>') +
+    `<h3 style="margin:28px 0 10px; font-size:15px;">All bookings with money</h3><div class="table-wrap"><table class="dash-table">
+      <thead><tr><th>Studio</th><th>Event</th><th>Status</th><th>Due now</th><th>On hold</th><th>Paid out</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.q.partners.company_name)}</td><td>${esc(r.q.event_date || '—')}</td><td>${esc(r.q.status)}</td>
+        <td>${money(Math.max(r.due, 0))}</td><td>${money(r.onHold)}</td><td>${money(r.paidOut)}</td></tr>`).join('')}</tbody></table></div>`;
+    el.querySelectorAll('[data-payout]').forEach(btn => btn.addEventListener('click', async () => {
+      const utr = el.querySelector('[data-utr-for="' + btn.dataset.payout + '"]').value.replace(/\s/g, '');
+      if (!/^[0-9]{12}$/.test(utr)) { alert('Enter the 12-digit UTR of the payment you sent to the studio.'); return; }
+      btn.disabled = true;
+      const { error } = await sb.rpc('admin_record_payout', { p_quote: btn.dataset.payout, p_amount: Number(btn.dataset.amount), p_utr: utr });
+      if (error) { btn.disabled = false; alert(SL.errMsg(error)); return; }
+      loadPayouts();
     }));
   }
 
