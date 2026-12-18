@@ -56,8 +56,10 @@
       <button type="button" data-panel="studios" class="active">Studios <span id="pendingCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
       <button type="button" data-panel="payments">Payments to verify <span id="payCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
       <button type="button" data-panel="payouts">Pay Studios <span id="payoutCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
+      <button type="button" data-panel="users">All Users <span id="userCount" class="mono" style="margin-left:auto; color:var(--warm-gray);"></span></button>
       <button type="button" data-panel="bookings">Bookings</button>
       <button type="button" data-panel="revenue">Revenue</button>
+      <button type="button" data-panel="reviews">Reviews</button>
       <button type="button" data-panel="messages">Support Messages <span id="msgCount" class="mono" style="margin-left:auto; color:var(--gold);"></span></button>
     </div>
   </aside>
@@ -84,6 +86,27 @@
       <h1>Pay Studios</h1>
       <p class="dash-sub">The studio's share (after commission) is released step by step: the advance share once the shoot is done, the final share once the booking is complete. Scan the studio's QR, pay, then enter your UTR.</p>
       <div id="payoutList"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-users">
+      <h1>All Users</h1>
+      <p class="dash-sub">Every account on SynapseLens. Deleting an account removes everything linked to it — studio, portfolio, bookings, payments and photos — and cannot be undone.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+        <div class="admin-filters" id="userFilters" style="margin:0;">
+          <button type="button" data-role="" class="active">All</button>
+          <button type="button" data-role="client">Clients</button>
+          <button type="button" data-role="partner">Studios</button>
+          <button type="button" data-role="admin">Admins</button>
+        </div>
+        <input type="search" id="userSearch" placeholder="Search name, email, phone, studio…" style="flex:1; min-width:220px; padding:10px 14px; border-radius:999px; border:1px solid var(--line); font-family:inherit;">
+      </div>
+      <div id="userTable"></div>
+    </section>
+
+    <section class="dash-panel" id="panel-reviews">
+      <h1>Reviews</h1>
+      <p class="dash-sub">All client reviews shown on studio pages. Delete abusive or fake reviews.</p>
+      <div id="reviewList"></div>
     </section>
 
     <section class="dash-panel" id="panel-bookings">
@@ -125,6 +148,8 @@
     loadStudios();
     loadPayments();
     loadPayouts();
+    loadUsers();
+    loadReviews();
     loadBookings();
     loadRevenue();
     loadMessages();
@@ -307,6 +332,111 @@
     }));
   }
 
+  // ── Delete helpers ──
+  function askDelete(what) {
+    const typed = prompt('This permanently deletes ' + what + '. It cannot be undone.\n\nType DELETE to confirm:');
+    return typed !== null && typed.trim().toUpperCase() === 'DELETE';
+  }
+  async function removeFiles(rpc, args) {
+    const { data, error } = await sb.rpc(rpc, args);
+    if (error) throw error;
+    const byBucket = {};
+    (data || []).forEach(f => { (byBucket[f.bucket] = byBucket[f.bucket] || []).push(f.name); });
+    for (const [bucket, names] of Object.entries(byBucket)) {
+      for (let i = 0; i < names.length; i += 100) {
+        const { error: rmErr } = await sb.storage.from(bucket).remove(names.slice(i, i + 100));
+        if (rmErr) throw rmErr;
+      }
+    }
+    return (data || []).length;
+  }
+  async function runDelete(btn, work, after) {
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'Deleting…';
+    try { await work(); after(); }
+    catch (err) { alert('Could not delete: ' + SL.errMsg(err)); btn.disabled = false; btn.textContent = label; }
+  }
+  function refreshAllPanels() { loadUsers(); loadStudios(); loadPayments(); loadPayouts(); loadBookings(); loadRevenue(); loadReviews(); loadMessages(); }
+
+  // ── All users ──
+  let userRows = [];
+  let userRole = '';
+  document.querySelectorAll('#userFilters button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#userFilters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); userRole = btn.dataset.role; renderUsers();
+  }));
+  document.getElementById('userSearch').addEventListener('input', renderUsers);
+
+  async function loadUsers() {
+    const el = document.getElementById('userTable');
+    const [{ data: profiles, error }, { data: studios }, { data: contacts }, { data: qs }] = await Promise.all([
+      sb.from('profiles').select('id, role, full_name, phone, email, created_at').order('created_at', { ascending: false }),
+      sb.from('partners').select('id, company_name, status, city'),
+      sb.from('partner_contacts').select('partner_id, phone'),
+      sb.from('quotes').select('client_id, partner_id'),
+    ]);
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    const studio = Object.fromEntries((studios || []).map(x => [x.id, x]));
+    const phone = Object.fromEntries((contacts || []).map(x => [x.partner_id, x.phone]));
+    const bookings = {};
+    (qs || []).forEach(q => { bookings[q.client_id] = (bookings[q.client_id] || 0) + 1; bookings[q.partner_id] = (bookings[q.partner_id] || 0) + 1; });
+    userRows = profiles.map(p => ({ ...p, studio: studio[p.id], phone: p.phone || phone[p.id] || '', bookings: bookings[p.id] || 0 }));
+    document.getElementById('userCount').textContent = userRows.length;
+    renderUsers();
+  }
+
+  function renderUsers() {
+    const el = document.getElementById('userTable');
+    const term = document.getElementById('userSearch').value.trim().toLowerCase();
+    const rows = userRows.filter(u => (!userRole || u.role === userRole) &&
+      (!term || [u.full_name, u.email, u.phone, u.studio && u.studio.company_name, u.studio && u.studio.city].join(' ').toLowerCase().includes(term)));
+    if (!rows.length) { el.innerHTML = '<div class="dash-empty">No accounts match.</div>'; return; }
+    const roleLabel = { client: 'Client', partner: 'Studio', admin: 'Admin' };
+    el.innerHTML = `<div class="table-wrap"><table class="dash-table">
+      <thead><tr><th>Joined</th><th>Type</th><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th><th></th></tr></thead>
+      <tbody>${rows.map(u => `<tr>
+        <td>${new Date(u.created_at).toLocaleDateString('en-IN')}</td>
+        <td>${roleLabel[u.role] || esc(u.role)}${u.studio ? '<div style="font-size:11.5px; color:var(--warm-gray);">' + esc(u.studio.status) + '</div>' : ''}</td>
+        <td>${u.studio ? '<strong>' + esc(u.studio.company_name) + '</strong><div style="font-size:11.5px; color:var(--warm-gray);">' + esc(u.full_name || '') + (u.studio.city ? ' · ' + esc(u.studio.city) : '') + '</div>' : esc(u.full_name || '—')}</td>
+        <td><a href="mailto:${esc(u.email)}">${esc(u.email)}</a></td>
+        <td>${u.phone ? '+91 ' + esc(u.phone) : '—'}</td>
+        <td>${u.bookings}</td>
+        <td>${u.role === 'admin' ? '' : `<button class="dash-btn" data-del-user="${esc(u.id)}" style="border-color:var(--line); color:#9C241D;">Delete</button>`}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+    el.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', () => {
+      const u = userRows.find(x => x.id === btn.dataset.delUser);
+      const name = u.studio ? u.studio.company_name : (u.full_name || u.email);
+      if (!askDelete('the account of ' + name + ' (' + u.email + ')' + (u.bookings ? ', its ' + u.bookings + ' booking(s), payments' : '') + ' and all its photos')) return;
+      runDelete(btn, async () => {
+        await removeFiles('admin_files_for_user', { p_user: u.id });
+        const { error } = await sb.rpc('admin_delete_user', { p_user: u.id });
+        if (error) throw error;
+      }, refreshAllPanels);
+    }));
+  }
+
+  // ── Reviews ──
+  async function loadReviews() {
+    const el = document.getElementById('reviewList');
+    const { data, error } = await sb.from('reviews').select('id, rating, comment, client_name, created_at, partners(company_name)').order('created_at', { ascending: false });
+    if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
+    if (!data.length) { el.innerHTML = '<div class="dash-empty">No reviews yet.</div>'; return; }
+    el.innerHTML = data.map(r => `<div class="msg-card">
+      <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+        <strong>${esc(r.partners ? r.partners.company_name : '—')} · <span style="color:var(--gold);">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span></strong>
+        <span style="font-size:12px; color:var(--warm-gray);">${new Date(r.created_at).toLocaleDateString('en-IN')} · by ${esc(r.client_name || 'Client')}</span>
+      </div>
+      <p style="font-size:14px; white-space:pre-wrap; margin-bottom:10px;">${esc(r.comment)}</p>
+      <button class="dash-btn" data-del-review="${esc(r.id)}" style="border-color:var(--line); color:#9C241D;">Delete review</button>
+    </div>`).join('');
+    el.querySelectorAll('[data-del-review]').forEach(btn => btn.addEventListener('click', () => {
+      if (!askDelete('this review')) return;
+      runDelete(btn, async () => {
+        const { error } = await sb.rpc('admin_delete_review', { p_review: btn.dataset.delReview });
+        if (error) throw error;
+      }, loadReviews);
+    }));
+  }
+
   async function loadBookings() {
     const el = document.getElementById('bookingTable');
     const { data, error } = await sb.from('quotes')
@@ -315,7 +445,7 @@
     if (error) { el.innerHTML = '<div class="dash-empty">' + esc(SL.errMsg(error)) + '</div>'; return; }
     if (!data.length) { el.innerHTML = '<div class="dash-empty">No bookings yet.</div>'; return; }
     el.innerHTML = `<div class="table-wrap"><table class="dash-table">
-      <thead><tr><th>Requested</th><th>Studio</th><th>Client</th><th>Event</th><th>Quotation</th><th>Paid</th><th>Status</th></tr></thead>
+      <thead><tr><th>Requested</th><th>Studio</th><th>Client</th><th>Event</th><th>Quotation</th><th>Paid</th><th>Status</th><th></th></tr></thead>
       <tbody>${data.map(q => `<tr>
         <td>${new Date(q.created_at).toLocaleDateString('en-IN')}</td>
         <td>${esc(q.partners ? q.partners.company_name : '—')}</td>
@@ -324,7 +454,18 @@
         <td>${q.quotation_amount ? money(q.quotation_amount) : '—'}</td>
         <td>${money((q.payments || []).reduce((s, p) => s + p.amount, 0))}</td>
         <td><span class="status-pill status-requested">${esc(q.status)}</span></td>
+        <td><button class="dash-btn" data-del-quote="${esc(q.id)}" style="border-color:var(--line); color:#9C241D;">Delete</button></td>
       </tr>`).join('')}</tbody></table></div>`;
+    el.querySelectorAll('[data-del-quote]').forEach(btn => btn.addEventListener('click', () => {
+      const q = data.find(x => x.id === btn.dataset.delQuote);
+      const paid = (q.payments || []).reduce((s, p) => s + p.amount, 0);
+      if (!askDelete('this booking with ' + (q.partners ? q.partners.company_name : 'the studio') + (paid ? ' — including its ' + money(paid) + ' payment records' : '') + ' and all its photos')) return;
+      runDelete(btn, async () => {
+        await removeFiles('admin_files_for_quote', { p_quote: q.id });
+        const { error } = await sb.rpc('admin_delete_quote', { p_quote: q.id });
+        if (error) throw error;
+      }, refreshAllPanels);
+    }));
   }
 
   async function loadRevenue() {
@@ -358,11 +499,21 @@
       </div>
       <div style="font-size:13px; color:var(--graphite); margin-bottom:8px;">${esc(m.name)} (${esc(m.role)}) · <a href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: [' + m.ticket + '] ' + m.topic)}">${esc(m.email)}</a></div>
       <p style="font-size:14px; white-space:pre-wrap; margin-bottom:10px;">${esc(m.message)}</p>
-      <button class="dash-btn" data-handled="${esc(m.id)}" data-val="${m.handled ? 'false' : 'true'}">${m.handled ? 'Mark as open' : 'Mark as handled'}</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="dash-btn" data-handled="${esc(m.id)}" data-val="${m.handled ? 'false' : 'true'}">${m.handled ? 'Mark as open' : 'Mark as handled'}</button>
+        <button class="dash-btn" data-del-msg="${esc(m.id)}" style="border-color:var(--line); color:#9C241D;">Delete</button>
+      </div>
     </div>`).join('');
     el.querySelectorAll('[data-handled]').forEach(btn => btn.addEventListener('click', async () => {
       await sb.from('contact_messages').update({ handled: btn.dataset.val === 'true' }).eq('id', btn.dataset.handled);
       loadMessages();
+    }));
+    el.querySelectorAll('[data-del-msg]').forEach(btn => btn.addEventListener('click', () => {
+      if (!askDelete('this support message')) return;
+      runDelete(btn, async () => {
+        const { error } = await sb.rpc('admin_delete_message', { p_message: btn.dataset.delMsg });
+        if (error) throw error;
+      }, loadMessages);
     }));
   }
 </script>
