@@ -142,7 +142,7 @@
   let studioFilter = 'pending';
 
   (async function init() {
-    me = await SL.requireRole(['admin'], 'login.html?redirect=admin.html');
+    me = await SL.requireRole(['admin'], 'admin-login.html');
     if (!me) return;
     document.getElementById('adminEmail').textContent = me.email;
     loadStudios();

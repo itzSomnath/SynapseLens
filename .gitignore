@@ -3,3 +3,6 @@
 **/.DS_Store
 .env*
 *.secrets
+
+# Internal guide PDFs (not for the public site)
+guides-pdf/
