@@ -931,3 +931,8 @@ section.dash-panel{padding:0;}
   .hiw-body h2{font-size:22px;}
   .hiw-example, .hiw-track, .hiw-safe-grid{grid-template-columns:1fr;}
 }
+
+.hiw-switch{display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:#fff; border:1px solid var(--line); margin-bottom:26px;}
+.hiw-switch button{font:inherit; font-size:14px; font-weight:500; padding:9px 20px; border-radius:999px; border:none; background:transparent; color:var(--graphite); cursor:pointer;}
+.hiw-switch button[aria-selected="true"]{background:var(--ink); color:var(--gold-light);}
+.hiw-group > .hiw-step:first-child{padding-top:10px;}

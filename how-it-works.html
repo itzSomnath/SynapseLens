@@ -9,7 +9,7 @@
 <title>SynapseLens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=46">
+<link rel="stylesheet" href="css/style.css?v=47">
 </head>
 <body>
 
@@ -52,14 +52,28 @@
 
 <header class="page-hero">
   <div class="eyebrow">How It Works</div>
-  <h1>From search to your printed album, <em>in 9 simple steps</em>.</h1>
-  <p class="sub">Find a verified photographer, pay safely by UPI, and get a printed album and pendrive delivered to your home. Here's exactly what happens at each step.</p>
-  <div class="hiw-jump">
-    <a href="#find">Find</a><a href="#quote">Quote</a><a href="#pay">Pay</a><a href="#delivery">Photos</a><a href="#album">Album delivery</a>
+  <div class="hiw-switch" role="tablist" aria-label="Choose your guide">
+    <button type="button" role="tab" data-hiw="clients" aria-selected="true">For clients</button>
+    <button type="button" role="tab" data-hiw="studios" aria-selected="false">For photographers</button>
+  </div>
+  <div data-hiw-head="clients">
+    <h1>From search to your printed album, <em>in 9 simple steps</em>.</h1>
+    <p class="sub">Find a verified photographer, pay safely by UPI, and get a printed album and pendrive delivered to your home. Here's exactly what happens at each step.</p>
+    <div class="hiw-jump">
+      <a href="#find">Find</a><a href="#quote">Quote</a><a href="#pay">Pay</a><a href="#delivery">Photos</a><a href="#album">Album delivery</a>
+    </div>
+  </div>
+  <div data-hiw-head="studios" hidden>
+    <h1>Get bookings, deliver albums, <em>get paid on time</em>.</h1>
+    <p class="sub">How photographers and studios work with SynapseLens — from listing your studio to receiving your payout by UPI.</p>
+    <div class="hiw-jump">
+      <a href="#s-join">Join</a><a href="#s-quote">Quote</a><a href="#s-shoot">Shoot</a><a href="#s-album">Album</a><a href="#s-dispatch">Dispatch</a><a href="#s-paid">Get paid</a>
+    </div>
   </div>
 </header>
 
 <main class="page-content">
+<div class="hiw-group" data-hiw-group="clients">
 
   <section class="hiw-step" id="find">
     <div class="hiw-num">1</div>
@@ -207,7 +221,7 @@
     </div>
     <div class="faq-item">
       <button type="button" class="faq-q">I'm a photographer. How do I join?<span class="faq-icon">+</span></button>
-      <div class="faq-a">Register your studio on the <a href="partner-login.html?mode=register">partner page</a>, upload at least 6 of your best photos, and our team will verify you — usually within 24–48 hours. There's no listing fee.</div>
+      <div class="faq-a">Register your studio on the <a href="partner-login.html?mode=register">partner page</a>, upload at least 6 of your best photos, and our team will verify you — usually within 24–48 hours. There's no listing fee. See the <a href="#studios" data-hiw-open="studios">photographer guide</a>.</div>
     </div>
   </div>
 
@@ -219,6 +233,185 @@
       <a href="login.html?mode=register" class="btn-cta-ghost">Create Free Account</a>
     </div>
   </div>
+</div>
+
+<div class="hiw-group" data-hiw-group="studios" id="studios" hidden>
+
+  <section class="hiw-step" id="s-join">
+    <div class="hiw-num">1</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Free · no listing fee</div>
+      <h2>Register your studio</h2>
+      <p>Go to <a href="partner-login.html?mode=register">Become a Partner</a> and fill in your studio details:</p>
+      <ul class="hiw-list">
+        <li><strong>Studio name</strong>, owner name, city and phone number</li>
+        <li>Your main <strong>category</strong> (wedding, pre-wedding, events…) and years of experience</li>
+        <li>Your <strong>starting price</strong> and the <strong>advance %</strong> you ask clients to pay to confirm a date</li>
+      </ul>
+      <p>Confirm your email with the code we send, and your Partner Dashboard opens.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">2</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Verified studios only</div>
+      <h2>Upload your portfolio and get verified</h2>
+      <p>Open <strong>Portfolio</strong> and upload at least <strong>6 of your best photos</strong>. Complete your <strong>Profile</strong> with a short description of your work. Our team then checks your work and may call you to verify — usually within <strong>24–48 hours</strong>.</p>
+      <p>Once approved you get an email and your studio appears in search for clients in your city.</p>
+      <p class="hiw-note">Your best photos sell your studio. Choose sharp, well-edited shots from real events — they're the first thing clients see.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">3</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Where your money goes</div>
+      <h2>Add your UPI ID</h2>
+      <p>In <strong>Profile</strong>, fill in <strong>Payout UPI ID</strong> and the account-holder name where you want to receive your earnings. Every payout from SynapseLens is sent here.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="s-quote">
+    <div class="hiw-num">4</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">We email you</div>
+      <h2>Receive quote requests</h2>
+      <p>When a client asks for a quote you get an email. Open <strong>Quote Requests</strong> to see their events and dates, location, whether they want drone coverage, and their message.</p>
+      <p class="hiw-note">Reply quickly — clients usually ask 2–3 studios and book the one that answers first. We remind you if a request waits more than a day. The client's phone number stays hidden until they pay the advance.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">5</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Your price, your terms</div>
+      <h2>Send your quotation</h2>
+      <p>Tap <strong>Send Quotation</strong>, enter the <strong>total price</strong>, add notes on what's included (hours, team, album pages, drone…) and attach a PDF if you have one. The advance is worked out from your advance %.</p>
+      <div class="hiw-example">
+        <div><span>Your quotation</span><strong>₹60,000</strong></div>
+        <div><span>Advance (25%) — client pays to book</span><strong>₹15,000</strong></div>
+        <div><span>Balance — after album approval</span><strong>₹45,000</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hiw-step">
+    <div class="hiw-num">6</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Booking confirmed</div>
+      <h2>Advance paid — the date is yours</h2>
+      <p>The client pays the advance to SynapseLens by UPI and we verify it. You get a <strong>booking confirmed</strong> email and the client's <strong>name and phone number</strong> appear under <strong>Bookings</strong>, so you can call them and plan the shoot together.</p>
+      <p>We remind both of you <strong>2 days before</strong> the event.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="s-shoot">
+    <div class="hiw-num">7</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">After the shoot</div>
+      <h2>Mark the shoot done and upload previews</h2>
+      <ol class="hiw-list numbered">
+        <li>Open <strong>Bookings → Manage Delivery</strong> and tap <strong>Mark Shoot as Completed</strong>. Your <strong>advance share is now released</strong> to your UPI.</li>
+        <li>Upload <strong>preview photos</strong> so the client can choose their favourites. We store web-size copies only — your originals stay with you.</li>
+        <li>The client sends their <strong>selection</strong> and you get an email.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="s-album">
+    <div class="hiw-num">8</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Design before you print</div>
+      <h2>Sample album, then final album design</h2>
+      <div class="hiw-track">
+        <div><b>Sample album</b><span>Upload the edited sample pages for the client to check</span></div>
+        <div><b>Corrections</b><span>Discuss changes directly with the client by phone</span></div>
+        <div><b>Final album design</b><span>Upload every page of the finished design</span></div>
+        <div><b>Client approves</b><span>They tap Approve, add their address and pay the balance</span></div>
+      </div>
+      <p class="hiw-note" style="margin-top:16px;"><strong>Don't print yet.</strong> Wait for our "Balance paid — please print and dispatch" email. That way you never spend money on printing for an unpaid booking.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="s-dispatch">
+    <div class="hiw-num">9</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Within 10 days of full payment</div>
+      <h2>Print and dispatch the album + pendrive</h2>
+      <p>Once the client has paid in full, <strong>Manage Delivery</strong> shows their delivery address and phone number. Then:</p>
+      <ol class="hiw-list numbered">
+        <li><strong>Print</strong> the approved album.</li>
+        <li>Copy <strong>all final edited photos</strong> in full resolution to a <strong>pendrive</strong>.</li>
+        <li>Send both to the client by courier, or deliver by hand.</li>
+        <li>Tap <strong>Mark as Dispatched</strong> and enter the courier name and tracking number (or "Hand delivery by …").</li>
+      </ol>
+      <p>The client gets an email with the tracking details straight away.</p>
+    </div>
+  </section>
+
+  <section class="hiw-step" id="s-paid">
+    <div class="hiw-num">10</div>
+    <div class="hiw-body">
+      <div class="hiw-kicker">Booking complete</div>
+      <h2>Client confirms delivery — you get paid</h2>
+      <p>When the album arrives, the client taps <strong>"I've received my album"</strong>. If they forget, we remind them and confirm by phone. The booking is then <strong>complete</strong> and your <strong>final share is sent to your UPI</strong>. The client is also asked to review you, and the review appears on your portfolio page.</p>
+      <p>Your <strong>Revenue</strong> page shows every booking, what's been paid out and what's still to come.</p>
+      <div class="hiw-example">
+        <div><span>After the shoot (₹15,000 − 10%)</span><strong>₹13,500</strong></div>
+        <div><span>After delivery (₹45,000 − 10%)</span><strong>₹40,500</strong></div>
+        <div><span>Total to you on a ₹60,000 booking</span><strong>₹54,000</strong></div>
+      </div>
+      <p class="hiw-note" style="margin-top:14px;">SynapseLens charges a 10% platform commission on each payment (or your agreed Founding Partner rate). No listing fee, no monthly fee.</p>
+    </div>
+  </section>
+
+  <section class="hiw-safe">
+    <div>
+      <div class="eyebrow">Why studios join SynapseLens</div>
+      <h2>Real clients, and you're paid before you spend.</h2>
+    </div>
+    <div class="hiw-safe-grid">
+      <div><b>No chasing balances</b><span>Clients pay the advance before the shoot and the balance before you print.</span></div>
+      <div><b>Pay only when you earn</b><span>No listing or monthly fee — just a commission on bookings you actually get.</span></div>
+      <div><b>We handle the follow-ups</b><span>Payment checks, reminders and status emails to clients happen automatically.</span></div>
+      <div><b>Build your reputation</b><span>Every completed booking can earn a verified review on your portfolio.</span></div>
+    </div>
+  </section>
+
+  <div class="faq-group" style="margin-top:56px;">
+    <div class="faq-group-title">Quick answers for photographers</div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">When exactly do I get paid?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Twice per booking: your share of the advance once you mark the shoot completed, and your share of the balance once the client has received the album and pendrive. Both go to the UPI ID in your profile.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">What if the client doesn't pay the balance?<span class="faq-icon">+</span></button>
+      <div class="faq-a">You don't print or send anything until the balance is paid, so you never lose printing costs. We remind the client and follow up with them; unpaid balances can be recovered under our <a href="terms.html">Terms</a>.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">What if the client never taps "received"?<span class="faq-icon">+</span></button>
+      <div class="faq-a">We remind them after 5 days. After 10 days our team calls them, and once they confirm the album arrived we mark it delivered so your final share is released.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">Can I talk to the client directly?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Yes — once the advance is paid you see their name and phone number. Plan the shoot and discuss album corrections directly. Please keep all payments for the booking through SynapseLens.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q">Do I upload my full-resolution photos?<span class="faq-icon">+</span></button>
+      <div class="faq-a">No. Only web-size previews go online so the client can choose and approve. The full-resolution photos go to the client on the pendrive with the printed album.</div>
+    </div>
+  </div>
+
+  <div class="cta-band" style="margin-top:40px;">
+    <h2>Ready to get more bookings?</h2>
+    <p>List your studio for free — we'll verify you within 24–48 hours.</p>
+    <div class="cta-buttons">
+      <a href="partner-login.html?mode=register" class="btn-cta-primary">Register Your Studio</a>
+      <a href="contact.html" class="btn-cta-ghost">Talk to Us</a>
+    </div>
+  </div>
+</div>
 </main>
 
 <footer class="wrap">
@@ -265,6 +458,31 @@
   document.querySelectorAll('.faq-q').forEach((btn) => {
     btn.addEventListener('click', () => btn.closest('.faq-item').classList.toggle('open'));
   });
+</script>
+<script>
+(function () {
+  var STUDIO_IDS = ['studios','s-join','s-quote','s-shoot','s-album','s-dispatch','s-paid'];
+  function show(which) {
+    document.querySelectorAll('[data-hiw-group]').forEach(function (g) { g.hidden = g.dataset.hiwGroup !== which; });
+    document.querySelectorAll('[data-hiw-head]').forEach(function (g) { g.hidden = g.dataset.hiwHead !== which; });
+    document.querySelectorAll('[data-hiw]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.hiw === which)); });
+  }
+  document.querySelectorAll('[data-hiw]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      show(b.dataset.hiw);
+      history.replaceState(null, '', b.dataset.hiw === 'studios' ? '#studios' : location.pathname + location.search);
+    });
+  });
+  document.querySelectorAll('[data-hiw-open]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); show(a.dataset.hiwOpen); history.replaceState(null, '', '#studios'); window.scrollTo(0, 0); });
+  });
+  function fromHash() {
+    var h = location.hash.slice(1);
+    if (STUDIO_IDS.indexOf(h) >= 0) { show('studios'); if (h !== 'studios') { var el = document.getElementById(h); if (el) el.scrollIntoView(); } }
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
 </script>
 </body>
 </html>
