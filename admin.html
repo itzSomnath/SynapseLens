@@ -130,6 +130,30 @@
   </main>
 </div>
 
+<div class="modal-overlay" id="delUserOverlay">
+  <div class="modal" style="max-width:500px;">
+    <button type="button" class="modal-close" id="delUserClose">&times;</button>
+    <h3>Delete account</h3>
+    <p class="modal-sub" id="delUserWho"></p>
+    <div id="delUserStep1">
+      <label style="display:block; margin:14px 0 6px; font-size:13px; font-weight:500;">Reason — this is emailed to the user</label>
+      <textarea id="delUserReason" rows="4" maxlength="1000" style="width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-family:inherit; font-size:14px; resize:vertical;"></textarea>
+      <p style="font-size:12.5px; color:var(--warm-gray); margin:8px 0 16px;">We'll email a 6-digit delete code to the SynapseLens admin inbox. The account is deleted only after you enter it.</p>
+      <button type="button" class="dash-btn" id="delUserSend" style="background:var(--ink); color:var(--paper);">Send delete code</button>
+    </div>
+    <div id="delUserStep2" hidden>
+      <p style="font-size:14px; margin:14px 0 10px;">Enter the 6-digit code we just emailed to <strong>synapselens2025@gmail.com</strong> (valid 10 minutes).</p>
+      <input type="text" id="delUserCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" style="width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); font-family:'JetBrains Mono',monospace; font-size:22px; letter-spacing:0.35em; text-align:center;">
+      <p style="font-size:12.5px; color:#9C241D; margin:10px 0 14px;">This permanently deletes the account, its bookings, payments and photos, and emails the user that you removed it. It cannot be undone.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="dash-btn" id="delUserConfirm" style="background:#9C241D; border-color:#9C241D; color:#fff;">Delete account</button>
+        <button type="button" class="dash-btn" id="delUserResend">Send a new code</button>
+      </div>
+    </div>
+    <p class="auth-error" id="delUserError" style="display:none; color:#B3261E; font-size:13px; margin-top:14px;"></p>
+  </div>
+</div>
+
 <script src="js/vendor/supabase-2.120.1.js"></script>
 <script src="js/vendor/qrcode-1.4.4.js"></script>
 <script src="js/config.js?v=44"></script>
@@ -402,17 +426,64 @@
         <td>${u.bookings}</td>
         <td>${u.role === 'admin' ? '' : `<button class="dash-btn" data-del-user="${esc(u.id)}" style="border-color:var(--line); color:#9C241D;">Delete</button>`}</td>
       </tr>`).join('')}</tbody></table></div>`;
-    el.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', () => {
-      const u = userRows.find(x => x.id === btn.dataset.delUser);
-      const name = u.studio ? u.studio.company_name : (u.full_name || u.email);
-      if (!askDelete('the account of ' + name + ' (' + u.email + ')' + (u.bookings ? ', its ' + u.bookings + ' booking(s), payments' : '') + ' and all its photos')) return;
-      runDelete(btn, async () => {
-        await removeFiles('admin_files_for_user', { p_user: u.id });
-        const { error } = await sb.rpc('admin_delete_user', { p_user: u.id });
-        if (error) throw error;
-      }, refreshAllPanels);
-    }));
+    el.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', () => openDeleteUser(userRows.find(x => x.id === btn.dataset.delUser))));
   }
+
+  // ── Delete account: reason → emailed code → delete ──
+  const delOverlay = document.getElementById('delUserOverlay');
+  const delErr = document.getElementById('delUserError');
+  let delTarget = null;
+  const delShowErr = (m) => { delErr.textContent = m; delErr.style.display = m ? 'block' : 'none'; };
+  function openDeleteUser(u) {
+    delTarget = u;
+    const name = u.studio ? u.studio.company_name : (u.full_name || u.email);
+    document.getElementById('delUserWho').textContent = name + ' · ' + u.email + (u.bookings ? ' · ' + u.bookings + ' booking(s)' : '');
+    document.getElementById('delUserReason').value = 'Your account activity did not meet SynapseLens safety and trust guidelines.';
+    document.getElementById('delUserCode').value = '';
+    document.getElementById('delUserStep1').hidden = false;
+    document.getElementById('delUserStep2').hidden = true;
+    delShowErr('');
+    delOverlay.classList.add('open');
+  }
+  function closeDeleteUser() { delOverlay.classList.remove('open'); delTarget = null; }
+  document.getElementById('delUserClose').addEventListener('click', closeDeleteUser);
+  delOverlay.addEventListener('click', (e) => { if (e.target === delOverlay) closeDeleteUser(); });
+
+  async function sendDeleteCode(btn) {
+    delShowErr('');
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'Sending…';
+    const { error } = await sb.rpc('admin_request_user_delete', { p_user: delTarget.id, p_reason: document.getElementById('delUserReason').value });
+    btn.disabled = false; btn.textContent = label;
+    if (error) { delShowErr(error.message || SL.errMsg(error)); return; }
+    document.getElementById('delUserStep1').hidden = true;
+    document.getElementById('delUserStep2').hidden = false;
+    document.getElementById('delUserCode').value = '';
+    document.getElementById('delUserCode').focus();
+  }
+  document.getElementById('delUserSend').addEventListener('click', (e) => sendDeleteCode(e.currentTarget));
+  document.getElementById('delUserResend').addEventListener('click', (e) => sendDeleteCode(e.currentTarget));
+  document.getElementById('delUserCode').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+
+  document.getElementById('delUserConfirm').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const code = document.getElementById('delUserCode').value;
+    if (!/^\d{6}$/.test(code)) { delShowErr('Enter the 6-digit code from your email.'); return; }
+    delShowErr('');
+    btn.disabled = true; btn.textContent = 'Deleting…';
+    try {
+      const v = await sb.rpc('admin_verify_delete_code', { p_user: delTarget.id, p_code: code });
+      if (v.error) throw v.error;
+      await removeFiles('admin_files_for_user', { p_user: delTarget.id });
+      const d = await sb.rpc('admin_delete_user', { p_user: delTarget.id });
+      if (d.error) throw d.error;
+      closeDeleteUser();
+      refreshAllPanels();
+    } catch (err) {
+      delShowErr((err && err.message) || SL.errMsg(err));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Delete account';
+    }
+  });
 
   // ── Reviews ──
   async function loadReviews() {
